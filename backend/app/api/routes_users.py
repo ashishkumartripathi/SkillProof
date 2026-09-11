@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from backend.app.db.database import get_db
@@ -6,6 +6,7 @@ from backend.app.models.user import User
 from backend.app.schemas.user import UserCreate, UserResponse, UserRole, UserUpdate
 from backend.app.services import user_service
 from backend.app.services.error_service import conflict, not_found
+from backend.app.services.skill_service import get_user_skills
 
 
 router = APIRouter(
@@ -14,15 +15,15 @@ router = APIRouter(
 )
 
 
-def build_user_response(user: User) -> UserResponse:
+def build_user_response(user: User, db: Session) -> UserResponse:
     return UserResponse(
         user_id=user.user_id,
         name=user.name,
         email=user.email,
-role=UserRole(user.role),
+        role=UserRole(user.role),
         education=user.education,
         interests=user.interests or [],
-        skills=[],
+        skills=get_user_skills(db, user.user_id),
     )
 
 
@@ -46,7 +47,7 @@ def create_user(
 
     user = user_service.create_user(db, user_data)
 
-    return build_user_response(user)
+    return build_user_response(user, db)
 
 
 @router.get(
@@ -62,7 +63,7 @@ def get_user(
     if user is None:
         raise not_found("User not found")
 
-    return build_user_response(user)
+    return build_user_response(user, db)
 
 
 @router.put(
@@ -100,4 +101,4 @@ def update_user(
 
     user = user_service.update_user(db, user, user_data)
 
-    return build_user_response(user)
+    return build_user_response(user, db)

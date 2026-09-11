@@ -431,6 +431,69 @@ body.night-mode .theme-toggle .sun{display:inline;}
 
 <script src="assets/js/api.js"></script>
 <script>
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
+function renderMatchArc(id, score, size = 140) {
+  const svg = document.getElementById(id);
+  if (!svg) return;
+
+  const value = Math.max(0, Math.min(100, Number(score) || 0));
+  const center = size / 2;
+  const radius = (size / 2) - 12;
+  const circumference = 2 * Math.PI * radius;
+  const offset = circumference - (value / 100) * circumference;
+
+  svg.setAttribute("viewBox", `0 0 ${size} ${size}`);
+  svg.innerHTML = `
+    <circle
+      cx="${center}"
+      cy="${center}"
+      r="${radius}"
+      fill="none"
+      stroke="rgba(255,255,255,0.12)"
+      stroke-width="8"
+    />
+    <circle
+      cx="${center}"
+      cy="${center}"
+      r="${radius}"
+      fill="none"
+      stroke="white"
+      stroke-width="8"
+      stroke-linecap="round"
+      stroke-dasharray="${circumference}"
+      stroke-dashoffset="${offset}"
+      transform="rotate(-90 ${center} ${center})"
+    />
+    <text
+      x="${center}"
+      y="${center + 8}"
+      text-anchor="middle"
+      fill="white"
+      font-size="${Math.round(size * 0.2)}"
+      font-weight="700"
+      font-family="JetBrains Mono, monospace"
+    >${value}%</text>
+  `;
+}
+function setupFadeIn() {
+  document.querySelectorAll(".fade-in").forEach((el, index) => {
+    el.style.animationDelay = `${index * 60}ms`;
+  });
+}
+function skillName(skill) {
+  if (typeof skill === "string") return skill;
+  return skill?.name || skill?.skill_name || skill?.skill || "";
+}
+</script>
+<script>
 function renderOpportunityDetail(opportunity, match) {
   const m = match?.match || match;
   const root = document.getElementById("opportunity-root");
@@ -642,3 +705,4 @@ document.addEventListener("DOMContentLoaded", loadOpportunityDetail);
 
 </body>
 </html>
+

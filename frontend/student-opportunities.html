@@ -678,164 +678,302 @@ body.night-mode .theme-toggle .sun{display:inline;}
 <script>
 let allOpportunities = [];
 
-function renderOpportunities() {
-  const q     = document.getElementById("search").value.toLowerCase().trim();
-  const type  = document.getElementById("type").value;
-  const skill = document.getElementById("skill").value;
-  const sort  = document.getElementById("sort").value;
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
 
-  let items = [...allOpportunities];
+function skillName(skill) {
+  if (typeof skill === "string") return skill;
+  return skill?.name || skill?.skill_name || "";
+}
 
-  // Filter
-  items = items.filter(o => {
-    const text = `${o.title} ${o.company} ${o.description || ""}`.toLowerCase();
-    const skills = (o.required_skills || []).map(s => skillName(s).toLowerCase());
-    return (!q || text.includes(q) || skills.some(s => s.includes(q)))
-      && (!type  || o.type === type)
-      && (!skill || skills.some(s => s.includes(skill.toLowerCase())));
+function setupFadeIn() {
+  document.querySelectorAll(".fade-up").forEach((el, index) => {
+    el.style.animationDelay = `${index * 40}ms`;
   });
+}
 
-  // Sort
-  if (sort === "score")  items.sort((a, b) => (b.match_score ?? -1) - (a.match_score ?? -1));
-  else if (sort === "newest") items.sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
-  else items.sort((a, b) => (b.match_score ?? -1) - (a.match_score ?? -1));
-
-  // Update count
-  document.getElementById("results-count").textContent =
-    `${items.length} opportunit${items.length === 1 ? "y" : "ies"}`;
-
-  // Render
+function renderOpportunities() {
+  const searchEl = document.getElementById("search");
+  const typeEl = document.getElementById("type");
+  const skillEl = document.getElementById("skill");
+  const sortEl = document.getElementById("sort");
   const root = document.getElementById("opportunities-root");
-  if (!items.length) {
-    root.innerHTML = `<div class="state no-results">
-      <div class="state-title">No opportunities match.</div>
-      Try adjusting your filters or search terms.
-    </div>`;
+
+  if (!searchEl || !typeEl || !skillEl || !sortEl || !root) {
+    console.error("[SkillProof] Opportunities page elements are missing.");
     return;
   }
 
-  root.innerHTML = items.map(o => oppCard(o)).join("");
+  const q = searchEl.value.toLowerCase().trim();
+  const type = typeEl.value;
+  const skill = skillEl.value;
+  const sort = sortEl.value;
+
+  let items = [...allOpportunities];
+
+  items = items.filter(o => {
+    const text = `${o.title || ""} ${o.company || ""} ${o.description || ""}`.toLowerCase();
+
+    const skills = (o.required_skills || [])
+      .map(skillName)
+      .filter(Boolean)
+      .map(s => s.toLowerCase());
+
+    return (
+      (!q || text.includes(q) || skills.some(s => s.includes(q))) &&
+      (!type || o.type === type) &&
+      (!skill || skills.some(s => s.includes(skill.toLowerCase())))
+    );
+  });
+
+  if (sort === "newest") {
+    items.sort((a, b) =>
+      String(b.date || "").localeCompare(String(a.date || ""))
+    );
+  } else {
+    items.sort((a, b) =>
+      (b.match_score ?? -1) - (a.match_score ?? -1)
+    );
+  }
+
+  const count = document.getElementById("results-count");
+  if (count) {
+    count.textContent =
+      `${items.length} opportunit${items.length === 1 ? "y" : "ies"}`;
+  }
+
+  if (!items.length) {
+    root.innerHTML = `
+      <div class="state no-results">
+        <div class="state-title">No opportunities match.</div>
+        Try adjusting your filters or search terms.
+      </div>`;
+    return;
+  }
+
+  root.innerHTML = items.map(oppCard).join("");
+  setupFadeIn();
 }
 
 function oppCard(o) {
   const id = o.opportunity_id || o.id;
   const score = o.match_score ?? null;
-  const requiredSkills = (o.required_skills || []).map(s => skillName(s));
+
+  const requiredSkills = (o.required_skills || [])
+    .map(skillName)
+    .filter(Boolean);
+
   const strengths = (o.strengths || []).slice(0, 3);
   const gaps = (o.gaps || []).slice(0, 2);
 
-  // Score color
   let scoreBg = "var(--blue)";
+
   if (score != null) {
-    if (score >= 75)     scoreBg = "var(--green)";
-    else if (score < 50) scoreBg = "var(--coral)";
+    if (score >= 75) {
+      scoreBg = "var(--green)";
+    } else if (score < 50) {
+      scoreBg = "var(--coral)";
+    }
   }
 
   return `
-    <article class="opp-card fade-up" role="listitem" aria-label="${escapeHtml(o.title)} at ${escapeHtml(o.company || "")}">
+    <article
+      class="opp-card fade-up"
+      role="listitem"
+      aria-label="${escapeHtml(o.title)} at ${escapeHtml(o.company || "")}"
+    >
       <div class="opp-card-top">
         <div class="opp-card-info">
-          <div class="opp-card-type">${escapeHtml(o.type || "Opportunity")}</div>
-          <div class="opp-card-title">${escapeHtml(o.title)}</div>
-          <div class="opp-card-company">${escapeHtml(o.company || "")}</div>
+          <div class="opp-card-type">
+            ${escapeHtml(o.type || "Opportunity")}
+          </div>
+
+          <div class="opp-card-title">
+            ${escapeHtml(o.title || "")}
+          </div>
+
+          <div class="opp-card-company">
+            ${escapeHtml(o.company || "")}
+          </div>
         </div>
-        ${score != null ? `
-          <div class="opp-match-badge" style="background:${scoreBg}"
-            aria-label="Estimated match: ${score}%">
+
+        ${
+          score != null
+            ? `
+          <div
+            class="opp-match-badge"
+            style="background:${scoreBg}"
+            aria-label="Estimated match: ${score}%"
+          >
             ${escapeHtml(score)}%
             <span class="match-sublabel">match</span>
-          </div>` : ""}
+          </div>`
+            : ""
+        }
       </div>
 
-      ${o.description ? `<div class="opp-card-desc">${escapeHtml(o.description)}</div>` : ""}
+      ${
+        o.description
+          ? `<div class="opp-card-desc">${escapeHtml(o.description)}</div>`
+          : ""
+      }
 
-      ${requiredSkills.length ? `
+      ${
+        requiredSkills.length
+          ? `
         <div>
           <div class="opp-required-label">Required Skills</div>
-          <div class="tags">${requiredSkills.map(s => `<span class="tag">${escapeHtml(s)}</span>`).join("")}</div>
-        </div>` : ""}
+          <div class="tags">
+            ${requiredSkills
+              .map(
+                s => `<span class="tag">${escapeHtml(s)}</span>`
+              )
+              .join("")}
+          </div>
+        </div>`
+          : ""
+      }
 
       <div class="opp-card-footer">
-        ${strengths.length ? `
+        ${
+          strengths.length
+            ? `
           <div class="opp-strength-wrap">
             <div class="opp-required-label">Strengths</div>
-            <div class="tags">${strengths.map(s => `<span class="tag green">${escapeHtml(s)}</span>`).join("")}</div>
-          </div>` : "<div></div>"}
-        ${gaps.length ? `
+            <div class="tags">
+              ${strengths
+                .map(
+                  s => `<span class="tag green">${escapeHtml(s)}</span>`
+                )
+                .join("")}
+            </div>
+          </div>`
+            : "<div></div>"
+        }
+
+        ${
+          gaps.length
+            ? `
           <div class="opp-gap-wrap">
             <div class="opp-required-label">Gap</div>
-            <div class="tags">${gaps.map(g => `<span class="tag coral">${escapeHtml(g)}</span>`).join("")}</div>
-          </div>` : ""}
+            <div class="tags">
+              ${gaps
+                .map(
+                  g => `<span class="tag coral">${escapeHtml(g)}</span>`
+                )
+                .join("")}
+            </div>
+          </div>`
+            : ""
+        }
       </div>
 
       <div>
-        <a class="btn sm" href="opportunity.html?id=${encodeURIComponent(id || "")}">
-          VIEW DETAILS <span class="arrow">→</span>
+        <a
+          class="btn sm"
+          href="student-opportunity.html?id=${encodeURIComponent(id || "")}"
+        >
+          VIEW DETAILS <span class="arrow">&rarr;</span>
         </a>
       </div>
-    </article>`;
+    </article>
+  `;
 }
 
 async function loadOpportunities() {
   const root = document.getElementById("opportunities-root");
-  root.innerHTML = `<div class="state no-results">Loading opportunities...</div>`;
+
+  if (!root) {
+    console.error("[SkillProof] opportunities-root not found.");
+    return;
+  }
+
+  root.innerHTML = `
+    <div class="state no-results">
+      Loading opportunities...
+    </div>`;
+
   try {
     const data = await api.getOpportunities();
-    allOpportunities = data.opportunities || data || [];
 
-    // Populate filter dropdowns
-    const types  = [...new Set(allOpportunities.map(o => o.type).filter(Boolean))];
-    const skills = [...new Set(allOpportunities.flatMap(o =>
-      (o.required_skills || []).map(s => skillName(s))).filter(Boolean))];
+    allOpportunities = Array.isArray(data)
+      ? data
+      : (data.opportunities || []);
 
-    document.getElementById("type").innerHTML  =
-      `<option value="">All types</option>` + types.map(x => `<option>${escapeHtml(x)}</option>`).join("");
+    console.log(
+      "[SkillProof] Loaded opportunities:",
+      allOpportunities.length
+    );
+
+    const types = [
+      ...new Set(
+        allOpportunities
+          .map(o => o.type)
+          .filter(Boolean)
+      )
+    ];
+
+    const skills = [
+      ...new Set(
+        allOpportunities
+          .flatMap(o =>
+            (o.required_skills || [])
+              .map(skillName)
+              .filter(Boolean)
+          )
+      )
+    ];
+
+    document.getElementById("type").innerHTML =
+      `<option value="">All types</option>` +
+      types
+        .map(x => `<option value="${escapeHtml(x)}">${escapeHtml(x)}</option>`)
+        .join("");
+
     document.getElementById("skill").innerHTML =
-      `<option value="">All skills</option>` + skills.map(x => `<option>${escapeHtml(x)}</option>`).join("");
+      `<option value="">All skills</option>` +
+      skills
+        .map(x => `<option value="${escapeHtml(x)}">${escapeHtml(x)}</option>`)
+        .join("");
 
     renderOpportunities();
-    setupFadeIn();
-  } catch(e) {
-    root.innerHTML = `<div class="state error no-results">
-      <div class="state-title">Something went wrong.</div>
-      ${escapeHtml(e.message || "Unable to load opportunities.")}
-      <div class="actions" style="justify-content:center;margin-top:14px">
-        <button class="btn secondary sm" onclick="loadOpportunities()">Try Again</button>
-      </div>
-    </div>`;
+
+  } catch (e) {
+    console.error("[SkillProof] Failed to load opportunities:", e);
+
+    root.innerHTML = `
+      <div class="state error no-results">
+        <div class="state-title">Something went wrong.</div>
+        ${escapeHtml(e.message || "Unable to load opportunities.")}
+        <div class="actions" style="justify-content:center;margin-top:14px">
+          <button
+            class="btn secondary sm"
+            onclick="loadOpportunities()"
+          >
+            Try Again
+          </button>
+        </div>
+      </div>`;
   }
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  ["search", "type", "skill", "sort"].forEach(id =>
-    document.getElementById(id).addEventListener("input", renderOpportunities));
+  ["search", "type", "skill", "sort"].forEach(id => {
+    const element = document.getElementById(id);
+
+    if (element) {
+      element.addEventListener("input", renderOpportunities);
+      element.addEventListener("change", renderOpportunities);
+    }
+  });
+
   loadOpportunities();
 });
 </script>
 
-<script>
-(function(){
-  const KEY='skillproof_theme';
-  const saved=localStorage.getItem(KEY);
-  if(saved==='night') document.body.classList.add('night-mode');
-
-  const navRight=document.querySelector('.nav-right');
-  if(navRight && !document.getElementById('themeToggle')){
-    const b=document.createElement('button');
-    b.id='themeToggle'; b.type='button'; b.className='theme-toggle';
-    b.innerHTML='<span class="moon">☾</span><span class="sun">☀</span>';
-    b.setAttribute('aria-label',document.body.classList.contains('night-mode')?'Switch to light mode':'Switch to night mode');
-    b.title=document.body.classList.contains('night-mode')?'Light mode':'Night mode';
-    navRight.insertBefore(b,navRight.firstChild);
-    b.addEventListener('click',function(){
-      const night=document.body.classList.toggle('night-mode');
-      localStorage.setItem(KEY,night?'night':'light');
-      b.setAttribute('aria-label',night?'Switch to light mode':'Switch to night mode');
-      b.title=night?'Light mode':'Night mode';
-    });
-  }
-})();
-</script>
-
-</body>
-</html>

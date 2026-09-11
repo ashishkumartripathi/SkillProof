@@ -845,6 +845,33 @@ body.night-mode .theme-toggle .sun{display:inline;}
 
 <script src="assets/js/api.js"></script>
 <script>
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+function setupFadeIn() {
+  return;
+}
+function setState(root, type, message, source) {
+  if (!root) return;
+
+  if (type === "loading") {
+    root.innerHTML = `<div class="state">${message}</div>`;
+    return;
+  }
+
+  root.innerHTML = `
+    <div class="state no-results">
+      <strong>Unable to load dashboard.</strong>
+      <div>${message || "Something went wrong."}</div>
+      ${source ? `<small>${source}</small>` : ""}
+    </div>
+  `;
+}
 function renderDashboard(data) {
   const user = data?.user || {};
   const skills = data?.skills || [];
@@ -1127,7 +1154,7 @@ function opportunityCard(opportunity) {
 
       <a
         class="opportunity-arrow"
-        href="opportunity.html?id=${encodeURIComponent(id)}"
+        href="student-opportunity.html?id=${encodeURIComponent(id)}"
         aria-label="View ${escapeHtml(title)}"
       >
         →
@@ -1201,233 +1228,6 @@ async function loadDashboard() {
 
 document.addEventListener("DOMContentLoaded", loadDashboard);
 </script>
-<script>
-function renderDashboard(data) {
-  const user = data?.user || {};
-  const skills = data?.skills || [];
-  const projects = data?.projects || [];
-  const matches = data?.opportunities || [];
-
-  // Update welcome heading
-  if (user.name) {
-    document.getElementById("dash-welcome").innerHTML =
-      `${escapeHtml(user.name.split(" ")[0])}'s PROOF,<br><span class="accent">AT A GLANCE</span>.`;
-  }
-
-  // Compute evidence count across skills
-  const evidenceTotal = skills.reduce((acc, s) => acc + (Number(s.evidence_count) || 0), 0);
-  document.getElementById("m-evidence").textContent = evidenceTotal || data.evidence_count || "—";
-  document.getElementById("m-skills").textContent   = skills.length || "—";
-  document.getElementById("m-projects").textContent = data.project_count || "—";
-
-  const root = document.getElementById("dashboard-root");
-  root.innerHTML = `
-    <!-- WHAT YOU CAN PROVE -->
-    <section class="dash-section fade-up" aria-label="Your skills">
-      <div class="dash-section-head">
-        <div>
-          <div class="kicker" style="margin-bottom:6px">WHAT YOU CAN PROVE</div>
-          <h2 class="section-title" style="margin:0">Your Skill Profile</h2>
-        </div>
-        <a href="student-skills.html" class="btn secondary sm">View All →</a>
-      </div>
-      <div class="grid grid-3" id="dash-skills">
-        ${skills.length
-          ? skills.slice(0,6).map(s => skillCard(s)).join("")
-          : `<div class="state" style="grid-column:1/-1">No skill data yet. Add evidence to start building your skill profile.</div>`}
-      </div>
-    </section>
-
-    <!-- WHERE YOUR PROOF FITS -->
-    <section class="dash-section fade-up" aria-label="Opportunity matches" style="transition-delay:0.1s">
-      <div class="dash-section-head">
-        <div>
-          <div class="kicker" style="margin-bottom:6px">WHERE YOUR PROOF FITS</div>
-          <h2 class="section-title" style="margin:0">Top Opportunity Matches</h2>
-        </div>
-        <a href="student-opportunities.html" class="btn secondary sm">Explore All →</a>
-      </div>
-      <div class="grid grid-2">
-        ${matches.length
-          ? matches.slice(0,4).map(m => matchCard(m)).join("")
-          : `<div class="state" style="grid-column:1/-1">No matches available yet.</div>`}
-      </div>
-    </section>
-
-    <!-- SKILL GAPS -->
-    ${gaps.length ? `
-    <section class="dash-section fade-up" aria-label="Skill gaps" style="transition-delay:0.15s">
-      <div class="dash-section-head">
-        <div class="kicker" style="margin-bottom:6px">SKILL GAPS</div>
-        <h2 class="section-title" style="margin:0">What's Missing</h2>
-      </div>
-      <div class="grid grid-3">
-        ${gaps.map(g => gapCard(g)).join("")}
-      </div>
-    </section>` : ""}
-
-    <!-- YOUR NEXT MOVE -->
-    <section class="dash-section fade-up" aria-label="Next action" style="transition-delay:0.2s">
-      <div class="kicker" style="margin-bottom:14px">YOUR NEXT MOVE</div>
-      ${next ? nextActionCard(next) : `<div class="state">No next action returned yet.</div>`}
-    </section>`;
-
-  setupFadeIn();
-}
-
-function skillCard(s) {
-  const score = s.score ?? null;
-  const conf  = (s.confidence || "").toLowerCase();
-  const cls   = conf.includes("high") ? "high" : conf.includes("med") ? "medium" : "low";
-  const pct   = Math.max(0, Math.min(100, Number(score) || 0));
-  return `
-    <article class="skill-card" role="article">
-      <div class="skill-card-name">${escapeHtml(s.skill_name || s.name)}</div>
-      <div class="skill-score-row">
-        <div class="skill-score-num">${score != null ? escapeHtml(score) : "—"}</div>
-        ${score != null ? `<div class="skill-score-denom">/100</div>` : ""}
-      </div>
-      ${s.confidence ? `<span class="confidence ${cls}" aria-label="Evidence confidence: ${escapeHtml(s.confidence)}">${escapeHtml(s.confidence)}</span>` : ""}
-      <div class="progress" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="${escapeHtml(s.skill_name || s.name)} score ${pct} out of 100">
-        <span style="width:${pct}%"></span>
-      </div>
-      <div class="skill-evidence">${escapeHtml(s.evidence_count ?? 0)} evidence items${s.evidence_summary ? " · " + escapeHtml(s.evidence_summary) : ""}</div>
-    </article>`;
-}
-
-function matchCard(m) {
-  const id = m.opportunity_id || m.id;
-  const score = m.match_score ?? null;
-  const strengths = (m.strengths || []).slice(0, 3);
-  const gaps = (m.gaps || []).slice(0, 2);
-  return `
-    <article class="match-card" role="article">
-      <div class="match-card-top">
-        <div class="match-card-info">
-          <div class="match-card-title">${escapeHtml(m.title || "Opportunity")}</div>
-          <div class="match-card-meta">${escapeHtml(m.company || "")}${m.type ? " · " + escapeHtml(m.type) : ""}</div>
-        </div>
-        ${score != null ? `<div class="match-score-pill" aria-label="Estimated match ${score}%">${escapeHtml(score)}%</div>` : ""}
-      </div>
-      ${strengths.length ? `
-        <div>
-          <div class="match-row-label">Strengths</div>
-          <div class="tags">${strengths.map(s => `<span class="tag green" aria-label="Strength: ${escapeHtml(s)}">${escapeHtml(s)}</span>`).join("")}</div>
-        </div>` : ""}
-      ${gaps.length ? `
-        <div>
-          <div class="match-row-label">Gap</div>
-          <div class="tags">${gaps.map(g => `<span class="tag coral" aria-label="Gap: ${escapeHtml(g)}">${escapeHtml(g)}</span>`).join("")}</div>
-        </div>` : ""}
-      <div>
-        <a class="btn sm" href="opportunity.html?id=${encodeURIComponent(id || "")}">VIEW MATCH <span class="arrow">→</span></a>
-      </div>
-    </article>`;
-}
-
-function gapCard(g) {
-  const cur = Number(g.current_level) || 0;
-  const req = Number(g.required_level) || 0;
-  const diff = g.difference ?? (req - cur);
-  return `
-    <article class="gap-card" role="article">
-      <div class="gap-skill-name">${escapeHtml(g.skill_name || g.skill || "Skill gap")}</div>
-      <div class="gap-bar-wrap">
-        <div class="gap-bar-label">
-          <span>Your level: <strong>${escapeHtml(g.current_level ?? "—")}</strong></span>
-          <span>Required: <strong>${escapeHtml(g.required_level ?? "—")}</strong></span>
-        </div>
-        <div class="progress coral" role="progressbar" aria-valuenow="${cur}" aria-valuemin="0" aria-valuemax="${req || 100}" aria-label="Current level ${cur}, required ${req}">
-          <span style="width:${req ? Math.round(cur/req*100) : 0}%"></span>
-        </div>
-      </div>
-      <div class="label" style="color:var(--coral)">Gap: ${escapeHtml(diff ?? "—")}</div>
-    </article>`;
-}
-
-function nextActionCard(a) {
-  const imp = a.expected_improvement ?? a.improvement;
-  return `
-    <div class="next-action-card" role="region" aria-label="Next recommended action">
-      <div class="na-bg-blob" aria-hidden="true"></div>
-      <div class="next-action-tag" aria-hidden="true">NEXT</div>
-      <div>
-        <div class="next-action-kicker">Recommended action</div>
-        <div class="next-action-title">${escapeHtml(a.title || "Next action")}</div>
-        <div class="next-action-meta">
-          Target skill: <span class="highlight">${escapeHtml(a.target_skill || "—")}</span><br>
-          ${escapeHtml(a.reason || "")}
-        </div>
-        <div style="margin-top:18px">
-          <a href="student-profile.html" class="btn" style="background:var(--blue)">START ACTION <span class="arrow">→</span></a>
-        </div>
-      </div>
-      ${imp != null ? `
-        <div class="next-action-right" aria-label="Expected improvement">
-          <div>
-            <div class="improvement-badge">+${escapeHtml(imp)}</div>
-            <div class="improvement-badge-label">Expected<br>Improvement</div>
-          </div>
-        </div>` : ""}
-    </div>`;
-}
-
-async function loadDashboard() {
-  const root = document.getElementById("dashboard-root");
-  setState(root, "loading", "Loading your proof...");
-
-  try {
-    const [user, projects, opportunities] = await Promise.all([
-      api.getUser(DEMO_USER_ID),
-      api.getProjects(DEMO_USER_ID),
-      api.getOpportunities()
-    ]);
-
-    const projectList = projects || [];
-    const opportunityList = opportunities || [];
-
-    /* Build skills from the projects we actually have */
-    const skillMap = {};
-
-    projectList.forEach(project => {
-      (project.skills || []).forEach(skill => {
-        const name = String(skill).trim();
-        if (!name) return;
-
-        if (!skillMap[name]) {
-          skillMap[name] = {
-            skill_name: name,
-            evidence_count: 0,
-            projects: 0
-          };
-        }
-
-        skillMap[name].evidence_count += 1;
-        skillMap[name].projects += 1;
-      });
-    });
-
-    const skills = Object.values(skillMap);
-
-    renderDashboard({
-      user,
-      skills,
-      projects: projectList,
-      opportunities: opportunityList
-    });
-
-  } catch(e) {
-    setState(
-      root,
-      "error",
-      e.message || "Unable to load dashboard.",
-      "loadDashboard()"
-    );
-  }
-}
-
-document.addEventListener("DOMContentLoaded", loadDashboard);
-</script>
 
 <script>
 (function(){
@@ -1455,3 +1255,4 @@ document.addEventListener("DOMContentLoaded", loadDashboard);
 
 </body>
 </html>
+
