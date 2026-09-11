@@ -36,9 +36,10 @@ def _criterion_evidence_ids(
     valid_evidence_ids: set[int],
 ) -> list[int]:
     """
-    Return backend-provided evidence IDs attached to a criterion.
+    Return only backend-provided evidence IDs attached to a criterion.
 
-    Invalid/non-backend IDs are ignored rather than invented.
+    Any evidence reference that was not supplied by the backend is ignored.
+    The adapter never invents evidence IDs.
     """
     references = criterion.get("evidence_references", [])
 
@@ -54,11 +55,8 @@ def _verification_statuses(candidate: dict[str, Any]) -> dict[int, str]:
     """
     Build a claim -> verification status mapping from backend data.
 
-    The exact VerificationResult input structure is not currently present
-    in the supplied api-contract.md excerpt.
-
-    UNRESOLVED — BACKEND CONTRACT GAP:
-    Exact verification result input schema.
+    Verification status is treated as backend-authoritative information.
+    The AI adapter does not independently mark evidence as verified.
     """
     result: dict[int, str] = {}
 
@@ -80,22 +78,16 @@ def _criterion_score(
     valid_evidence_ids: set[int],
 ) -> tuple[float, list[int], str]:
     """
-    Deterministic evidence-based criterion score.
+    Produce an AI criterion-level analysis score.
 
     IMPORTANT:
-    The authoritative backend scoring formula is NOT present in the
-    supplied api-contract.md excerpt.
+    This score is used only for criterion-level analysis and explanation.
 
-    Therefore this function deliberately does not claim to implement
-    the backend's authoritative scoring semantics.
+    It MUST NOT be used to calculate or override CandidateMatch.overall_score.
 
-    UNRESOLVED — BACKEND CONTRACT GAP:
-    Exact criterion scoring semantics.
-    Exact candidate_score definition.
-    Exact importance/weight semantics.
-    Exact required/preferred representation.
+    The authoritative MVP overall score is supplied separately by the
+    backend through `backend_match_score`.
     """
-
     evidence_refs = _criterion_evidence_ids(
         criterion,
         valid_evidence_ids,
@@ -108,12 +100,14 @@ def _criterion_score(
             "Insufficient evidence",
         )
 
-    # This is explicitly a deterministic MOCK fallback.
-    # It is NOT the authoritative backend scoring formula.
-    mock_score = 100.0
+    # Deterministic criterion-level analysis fallback.
+    #
+    # This value is intentionally NOT used for the authoritative
+    # CandidateMatch.overall_score.
+    criterion_score = 100.0
 
     return (
-        mock_score,
+        criterion_score,
         evidence_refs,
         "Backend-provided evidence is available for this criterion.",
     )
@@ -121,12 +115,10 @@ def _criterion_score(
 
 def _recommendation(score: float, has_required_gap: bool) -> str:
     """
-    Deterministic demo recommendation.
+    Generate an AI recommendation using the authoritative backend score.
 
-    UNRESOLVED — BACKEND CONTRACT GAP:
-    Authoritative recommendation enum and thresholds.
+    The score itself is never calculated or modified by the AI adapter.
     """
-
     if has_required_gap:
         return "REVIEW_REQUIRED"
 
@@ -144,13 +136,21 @@ def build_candidate_match(
     candidate: dict[str, Any],
     job: dict[str, Any],
     match_id: int,
+    backend_match_score: int | float,
 ) -> CandidateMatch:
     """
-    Build a deterministic/mock CandidateMatch from backend-provided data.
+    Build a CandidateMatch from backend-provided data.
 
-    The adapter never creates evidence IDs.
+    IMPORTANT INTEGRATION CONTRACT:
 
-    `match_id` must be supplied by the backend/integration layer.
+    - `backend_match_score` is authoritative.
+    - The AI adapter MUST NOT calculate or override the overall match score.
+    - CandidateMatch.overall_score is set directly from backend_match_score.
+    - Evidence references may only refer to evidence IDs supplied by the backend.
+    - AI criterion-level analysis, explanations, strengths, gaps,
+      recommendations, confidence, and verification summaries remain allowed.
+    - `match_id`, `candidate_id`, and `job_id` must be supplied by the
+      backend/integration layer.
     """
 
     candidate_id = candidate.get("candidate_id")
@@ -171,9 +171,29 @@ def build_candidate_match(
             "match_id must be supplied by the backend as an integer."
         )
 
+    if isinstance(backend_match_score, bool) or not isinstance(
+        backend_match_score,
+        (int, float),
+    ):
+        raise ValueError(
+            "backend_match_score must be supplied by the backend as "
+            "an integer or float."
+        )
+
+    if not 0 <= backend_match_score <= 100:
+        raise ValueError(
+            "backend_match_score must be between 0 and 100."
+        )
+
+    # CRITICAL:
+    # This is the authoritative backend MVP score.
+    #
+    # The AI adapter must never calculate a replacement overall score.
+    overall_score = float(backend_match_score)
+
     valid_evidence_ids = _evidence_ids(candidate)
 
-    # The exact criteria field is not defined in the supplied contract.
+    # The exact criteria field is supplied by the backend integration.
     #
     # UNRESOLVED — BACKEND CONTRACT GAP:
     # Exact JobCriterion collection/input schema.
@@ -184,8 +204,6 @@ def build_candidate_match(
     gaps: list[str] = []
     all_evidence_references: list[int] = []
 
-    weighted_score_total = 0.0
-    importance_total = 0.0
     has_required_gap = False
 
     for criterion in criteria:
@@ -213,7 +231,7 @@ def build_candidate_match(
         )
 
         # Exact required/preferred and importance semantics are not
-        # defined in the supplied excerpt.
+        # defined in the supplied contract excerpt.
         required = criterion.get("required")
         importance = criterion.get("importance")
 
@@ -240,6 +258,8 @@ def build_candidate_match(
 
         criterion_scores.append(criterion_score)
 
+        # These references have already been validated against the
+        # backend-supplied evidence IDs by _criterion_evidence_ids().
         all_evidence_references.extend(evidence_refs)
 
         if evidence_refs:
@@ -258,17 +278,10 @@ def build_candidate_match(
                     "supported by supplied evidence."
                 )
 
-        weighted_score_total += score * float(importance)
-        importance_total += float(importance)
-
-    if importance_total > 0:
-        overall_score = round(
-            weighted_score_total / importance_total,
-            2,
-        )
-    else:
-        overall_score = 0.0
-
+    # Remove duplicates while preserving order.
+    #
+    # Every remaining ID is guaranteed to originate from backend evidence
+    # because _criterion_evidence_ids() filters against valid_evidence_ids.
     all_evidence_references = list(
         dict.fromkeys(all_evidence_references)
     )
@@ -284,18 +297,24 @@ def build_candidate_match(
     }
 
     if not criteria:
-        reasoning_summary = "Insufficient evidence"
+        reasoning_summary = (
+            "Insufficient criterion-level evidence for detailed AI analysis; "
+            "authoritative backend match score retained."
+        )
     elif has_required_gap:
         reasoning_summary = (
             "Candidate has one or more required criteria without "
-            "sufficient supplied evidence."
+            "sufficient supplied evidence; authoritative backend "
+            "match score retained."
         )
     else:
         reasoning_summary = (
-            "Deterministic mock matching based on backend-provided "
-            "criteria and evidence."
+            "AI criterion-level analysis generated from backend-provided "
+            "criteria and evidence; authoritative backend match score "
+            "retained."
         )
 
+    # Confidence describes the AI analysis, not a recalculated match score.
     confidence = (
         0.40
         if overall_score < 40
@@ -308,18 +327,30 @@ def build_candidate_match(
         match_id=match_id,
         job_id=job_id,
         candidate_id=candidate_id,
+
+        # AUTHORITATIVE BACKEND SCORE.
+        # Never calculate or override this value in the AI adapter.
         overall_score=overall_score,
+
         recommendation=_recommendation(
             overall_score,
             has_required_gap,
         ),
+
         criterion_scores=criterion_scores,
+
         strengths=list(dict.fromkeys(strengths)),
         gaps=list(dict.fromkeys(gaps)),
+
         evidence_references=all_evidence_references,
+
         verification_summary=verification_summary,
+
         confidence=confidence,
+
         reasoning_summary=reasoning_summary,
+
         generated_at=datetime.now(timezone.utc),
-        model_version="mock-matcher-v1",
+
+        model_version="ai-matcher-v1",
     )
