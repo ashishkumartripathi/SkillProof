@@ -14,15 +14,15 @@ router = APIRouter(
 )
 
 
-def build_user_response(user: User) -> UserResponse:
+def build_user_response(db: Session, user: User) -> UserResponse:
     return UserResponse(
         user_id=user.user_id,
         name=user.name,
         email=user.email,
-role=UserRole(user.role),
+        role=UserRole(user.role),
         education=user.education,
         interests=user.interests or [],
-        skills=[],
+        skills=user_service.get_user_skills(db, user.user_id),
     )
 
 
@@ -46,7 +46,7 @@ def create_user(
 
     user = user_service.create_user(db, user_data)
 
-    return build_user_response(user)
+    return build_user_response(db, user)
 
 
 @router.get(
@@ -62,7 +62,7 @@ def get_user(
     if user is None:
         raise not_found("User not found")
 
-    return build_user_response(user)
+    return build_user_response(db, user)
 
 
 @router.put(
@@ -77,10 +77,7 @@ def update_user(
     user = user_service.get_user(db, user_id)
 
     if user is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="User not found",
-        )
+        raise not_found("User not found")
 
     if user_data.email is not None:
         existing_user = (
@@ -93,11 +90,8 @@ def update_user(
         )
 
         if existing_user:
-            raise HTTPException(
-                status_code=status.HTTP_409_CONFLICT,
-                detail="A user with this email already exists",
-            )
+            raise conflict("A user with this email already exists")
 
     user = user_service.update_user(db, user, user_data)
 
-    return build_user_response(user)
+    return build_user_response(db, user)

@@ -1,6 +1,7 @@
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from fastapi.middleware.cors import CORSMiddleware
 
 from backend.app.api.routes_evidence import router as evidence_router
 from backend.app.api.routes_projects import router as projects_router
@@ -17,6 +18,14 @@ app = FastAPI(
     title="SkillProof API",
     description="Backend API for the SkillProof platform",
     version="0.1.0",
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 

@@ -2,6 +2,7 @@ from sqlalchemy.orm import Session
 
 from backend.app.models.user import User
 from backend.app.schemas.user import UserCreate, UserUpdate
+from backend.app.services.skill_service import get_user_skills
 
 
 def create_user(db: Session, user_data: UserCreate) -> User:
