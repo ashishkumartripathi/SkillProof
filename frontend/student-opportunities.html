@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SkillProof — Student Opportunities</title>
+<link rel="stylesheet" href="assets/css/theme.css">
+<style>
+/* ── OPPORTUNITIES PAGE ──────────────────────────────── */
+.opp-hero {
+  padding: 6vh 5vw 4vh;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.opp-headline {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: clamp(36px, 5.5vw, 68px);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  color: var(--text-primary);
+  margin: 14px 0 14px;
+}
+.opp-headline .accent { color: var(--blue); }
+.opp-sub {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  max-width: 500px;
+  margin-bottom: 28px;
+}
+
+/* Search + filters */
+.opp-filters {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 5vw 24px;
+  display: grid;
+  grid-template-columns: 1fr repeat(3, auto);
+  gap: 10px;
+  align-items: end;
+}
+.search-wrap {
+  position: relative;
+}
+.search-wrap::before {
+  content: '⌕';
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  font-size: 16px;
+  pointer-events: none;
+}
+.search-wrap input {
+  padding-left: 36px;
+}
+.filter-select {
+  min-width: 130px;
+}
+
+/* Results count */
+.opp-results-meta {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 5vw 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.results-count {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* Opportunity cards */
+.opp-list {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 5vw 8vh;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.opp-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+  text-decoration: none;
+  color: inherit;
+  position: relative;
+  overflow: hidden;
+}
+.opp-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 32px rgba(16,21,40,0.09);
+  border-color: var(--border-strong);
+}
+
+.opp-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+.opp-card-info { flex: 1; }
+.opp-card-type {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+.opp-card-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+.opp-card-company {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.opp-match-badge {
+  background: var(--blue);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: #FFFFFF;
+  text-align: center;
+  white-space: nowrap;
+  flex-shrink: 0;
+  min-width: 64px;
+}
+.opp-match-badge .match-sublabel {
+  display: block;
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-top: 2px;
+  opacity: 0.75;
+}
+
+.opp-card-desc {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.opp-required-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.opp-card-footer {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.opp-strength-wrap, .opp-gap-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* No results */
+.no-results {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 768px) {
+  .opp-filters {
+    grid-template-columns: 1fr;
+  }
+  .opp-list {
+    grid-template-columns: 1fr;
+  }
+  .opp-card-footer {
+    grid-template-columns: 1fr;
+  }
+}
+
+.role-badge {
+  display:inline-flex;
+  align-items:center;
+  padding:6px 9px;
+  border:1px solid var(--border);
+  border-radius:999px;
+  font-family:'JetBrains Mono',monospace;
+  font-size:8px;
+  font-weight:800;
+  letter-spacing:.14em;
+  color:var(--text-muted);
+  background:var(--surface);
+}
+@media (max-width: 760px) {
+  .role-badge { display:none; }
+}
+</style>
+</head>
+<body>
+
+<nav class="nav" role="navigation" aria-label="Student navigation">
+  <a class="logo" href="student-dashboard.html">skill<span class="proof">proof</span><span class="logo-star" aria-hidden="true">✦</span></a>
+  <div class="nav-links" id="nav-links">
+    <a href="student-profile.html" class="" >My Proof</a>
+    <a href="student-dashboard.html" class="" >Dashboard</a>
+    <a href="student-opportunities.html" class="active" aria-current="page">Opportunities</a>
+    <a href="student-skills.html" class="" >Skills</a>
+    <a href="student-applications.html" class="" >Applications</a>
+  </div>
+  <div class="nav-right">
+    <span class="role-badge">STUDENT</span>
+    <div class="avatar" aria-label="User avatar">SP</div>
+    <button class="mobile-menu-btn" aria-label="Toggle navigation" aria-controls="nav-links">☰</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="opp-hero" role="banner">
+  <div class="kicker" style="margin-bottom:12px">Opportunity Matching</div>
+  <h1 class="opp-headline">FIND WHERE<br>YOUR <span class="accent">PROOF</span> FITS.</h1>
+  <p class="opp-sub">Explore opportunities based on demonstrated skills — not just keywords.</p>
+</header>
+
+<!-- FILTERS -->
+<div class="opp-filters" role="search" aria-label="Filter opportunities">
+  <div class="search-wrap">
+    <input type="search" id="search" placeholder="Search opportunities…" aria-label="Search opportunities">
+  </div>
+  <select id="type" class="filter-select" aria-label="Filter by type">
+    <option value="">All types</option>
+  </select>
+  <select id="skill" class="filter-select" aria-label="Filter by skill">
+    <option value="">All skills</option>
+  </select>
+  <select id="sort" aria-label="Sort by">
+    <option value="match">Best Match</option>
+    <option value="score">Highest Score</option>
+    <option value="newest">Newest</option>
+  </select>
+</div>
+
+<!-- RESULTS META -->
+<div class="opp-results-meta" aria-live="polite" aria-atomic="true">
+  <span class="results-count" id="results-count"></span>
+</div>
+
+<!-- OPPORTUNITIES LIST -->
+<div id="opportunities-root" class="opp-list" role="list" aria-label="Opportunities list">
+  <div class="state no-results">Loading opportunities...</div>
+</div>
+
+<footer>
+  <span>SKILLPROOF / EVIDENCE-BASED WORKSPACE</span>
+  <span>PROOF OVER CLAIMS.</span>
+</footer>
+
+<script src="assets/js/api.js"></script>
+<script>
+let allOpportunities = [];
+
+function renderOpportunities() {
+  const q     = document.getElementById("search").value.toLowerCase().trim();
+  const type  = document.getElementById("type").value;
+  const skill = document.getElementById("skill").value;
+  const sort  = document.getElementById("sort").value;
+
+  let items = [...allOpportunities];
+
+  // Filter
+  items = items.filter(o => {
+    const text = `${o.title} ${o.company} ${o.description || ""}`.toLowerCase();
+    const skills = (o.required_skills || []).map(s => skillName(s).toLowerCase());
+    return (!q || text.includes(q) || skills.some(s => s.includes(q)))
+      && (!type  || o.type === type)
+      && (!skill || skills.some(s => s.includes(skill.toLowerCase())));
+  });
+
+  // Sort
+  if (sort === "score")  items.sort((a, b) => (b.match_score ?? -1) - (a.match_score ?? -1));
+  else if (sort === "newest") items.sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+  else items.sort((a, b) => (b.match_score ?? -1) - (a.match_score ?? -1));
+
+  // Update count
+  document.getElementById("results-count").textContent =
+    `${items.length} opportunit${items.length === 1 ? "y" : "ies"}`;
+
+  // Render
+  const root = document.getElementById("opportunities-root");
+  if (!items.length) {
+    root.innerHTML = `<div class="state no-results">
+      <div class="state-title">No opportunities match.</div>
+      Try adjusting your filters or search terms.
+    </div>`;
+    return;
+  }
+
+  root.innerHTML = items.map(o => oppCard(o)).join("");
+}
+
+function oppCard(o) {
+  const id = o.opportunity_id || o.id;
+  const score = o.match_score ?? null;
+  const requiredSkills = (o.required_skills || []).map(s => skillName(s));
+  const strengths = (o.strengths || []).slice(0, 3);
+  const gaps = (o.gaps || []).slice(0, 2);
+
+  // Score color
+  let scoreBg = "var(--blue)";
+  if (score != null) {
+    if (score >= 75)     scoreBg = "var(--green)";
+    else if (score < 50) scoreBg = "var(--coral)";
+  }
+
+  return `
+    <article class="opp-card fade-up" role="listitem" aria-label="${escapeHtml(o.title)} at ${escapeHtml(o.company || "")}">
+      <div class="opp-card-top">
+        <div class="opp-card-info">
+          <div class="opp-card-type">${escapeHtml(o.type || "Opportunity")}</div>
+          <div class="opp-card-title">${escapeHtml(o.title)}</div>
+          <div class="opp-card-company">${escapeHtml(o.company || "")}</div>
+        </div>
+        ${score != null ? `
+          <div class="opp-match-badge" style="background:${scoreBg}"
+            aria-label="Estimated match: ${score}%">
+            ${escapeHtml(score)}%
+            <span class="match-sublabel">match</span>
+          </div>` : ""}
+      </div>
+
+      ${o.description ? `<div class="opp-card-desc">${escapeHtml(o.description)}</div>` : ""}
+
+      ${requiredSkills.length ? `
+        <div>
+          <div class="opp-required-label">Required Skills</div>
+          <div class="tags">${requiredSkills.map(s => `<span class="tag">${escapeHtml(s)}</span>`).join("")}</div>
+        </div>` : ""}
+
+      <div class="opp-card-footer">
+        ${strengths.length ? `
+          <div class="opp-strength-wrap">
+            <div class="opp-required-label">Strengths</div>
+            <div class="tags">${strengths.map(s => `<span class="tag green">${escapeHtml(s)}</span>`).join("")}</div>
+          </div>` : "<div></div>"}
+        ${gaps.length ? `
+          <div class="opp-gap-wrap">
+            <div class="opp-required-label">Gap</div>
+            <div class="tags">${gaps.map(g => `<span class="tag coral">${escapeHtml(g)}</span>`).join("")}</div>
+          </div>` : ""}
+      </div>
+
+      <div>
+        <a class="btn sm" href="opportunity.html?id=${encodeURIComponent(id || "")}">
+          VIEW DETAILS <span class="arrow">→</span>
+        </a>
+      </div>
+    </article>`;
+}
+
+async function loadOpportunities() {
+  const root = document.getElementById("opportunities-root");
+  root.innerHTML = `<div class="state no-results">Loading opportunities...</div>`;
+  try {
+    const data = await api.getOpportunities();
+    allOpportunities = data.opportunities || data || [];
+
+    // Populate filter dropdowns
+    const types  = [...new Set(allOpportunities.map(o => o.type).filter(Boolean))];
+    const skills = [...new Set(allOpportunities.flatMap(o =>
+      (o.required_skills || []).map(s => skillName(s))).filter(Boolean))];
+
+    document.getElementById("type").innerHTML  =
+      `<option value="">All types</option>` + types.map(x => `<option>${escapeHtml(x)}</option>`).join("");
+    document.getElementById("skill").innerHTML =
+      `<option value="">All skills</option>` + skills.map(x => `<option>${escapeHtml(x)}</option>`).join("");
+
+    renderOpportunities();
+    setupFadeIn();
+  } catch(e) {
+    root.innerHTML = `<div class="state error no-results">
+      <div class="state-title">Something went wrong.</div>
+      ${escapeHtml(e.message || "Unable to load opportunities.")}
+      <div class="actions" style="justify-content:center;margin-top:14px">
+        <button class="btn secondary sm" onclick="loadOpportunities()">Try Again</button>
+      </div>
+    </div>`;
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  ["search", "type", "skill", "sort"].forEach(id =>
+    document.getElementById(id).addEventListener("input", renderOpportunities));
+  loadOpportunities();
+});
+</script>
+</body>
+</html>

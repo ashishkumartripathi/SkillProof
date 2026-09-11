@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SkillProof — Candidates</title><link rel="stylesheet" href="assets/css/theme.css">
+<style>
+.page{max-width:1200px;margin:0 auto;padding:7vh 5vw 10vh}
+.kicker{font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--text-muted)}
+h1{font:800 clamp(38px,6vw,72px)/.92 'JetBrains Mono',monospace;letter-spacing:-.05em;margin:14px 0}
+h1 .accent{color:var(--blue)} .sub{max-width:620px;font:13px/1.7 'JetBrains Mono',monospace;color:var(--text-secondary)}
+.notice{margin-top:36px;padding:28px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface)}
+.notice h2{font:700 18px 'JetBrains Mono',monospace;margin:0 0 8px} .notice p{color:var(--text-secondary);line-height:1.6}
+.role-badge{display:inline-flex;padding:6px 9px;border:1px solid var(--border);border-radius:999px;font:800 8px 'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--text-muted);background:var(--surface)} 
+@media(max-width:760px){.role-badge{display:none}}
+</style></head>
+<body>
+<nav class="nav" role="navigation" aria-label="Recruiter navigation">
+<a class="logo" href="recruiter-dashboard.html">skill<span class="proof">proof</span><span class="logo-star">✦</span></a>
+<div class="nav-links" id="nav-links"><a href="recruiter-dashboard.html" class="" >Dashboard</a>
+<a href="recruiter-jobs.html" class="" >Jobs</a>
+<a href="recruiter-candidates.html" class="active" aria-current="page">Candidates</a>
+<a href="recruiter-shortlist.html" class="" >Shortlist</a></div>
+<div class="nav-right"><span class="role-badge">RECRUITER</span><div class="avatar">SP</div><button class="mobile-menu-btn" aria-label="Toggle navigation" aria-controls="nav-links">☰</button></div>
+</nav>
+<main class="page">
+<div class="kicker">Candidate Discovery</div>
+<h1>FIND <span class='accent'>PROVABLE</span> TALENT.</h1>
+<p class="sub">This recruiter-side boundary is now separated from the student workspace. The next step is wiring this screen to the shared backend contract.</p>
+<section class="notice"><h2>RECRUITER FLOW READY FOR INTEGRATION.</h2><p>Jobs → structured criteria → candidate discovery → proof inspection → verification → explainable AI matching → shortlist.</p></section>
+</main>
+<script src="assets/js/api.js"></script>
+</body></html>
