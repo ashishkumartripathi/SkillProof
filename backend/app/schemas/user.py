@@ -24,5 +24,3 @@ class UserUpdate(BaseModel):
 class UserResponse(UserBase):
     user_id: int
     skills: list[SkillResponse] = Field(default_factory=list)
-
-    model_config = ConfigDict(from_attributes=True)

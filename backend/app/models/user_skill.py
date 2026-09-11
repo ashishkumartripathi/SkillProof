@@ -1,5 +1,5 @@
 from sqlalchemy import ForeignKey, Integer, String, Text, UniqueConstraint
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from backend.app.db.database import Base
 
@@ -43,4 +43,11 @@ class UserSkill(Base):
     evidence_detail: Mapped[str] = mapped_column(
         Text,
         nullable=False,
+    )
+
+    user: Mapped["User"] = relationship(
+        back_populates="user_skills",
+    )
+    skill: Mapped["Skill"] = relationship(
+        back_populates="user_skills",
     )

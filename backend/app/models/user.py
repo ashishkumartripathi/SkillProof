@@ -1,6 +1,6 @@
 from sqlalchemy import Integer, String, Text
 from sqlalchemy.dialects.postgresql import JSONB
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from backend.app.db.database import Base
 
@@ -32,6 +32,11 @@ class User(Base):
     )
 
     interests: Mapped[list[str] | None] = mapped_column(
-    JSONB,
-    nullable=True,
-)
+        JSONB,
+        nullable=True,
+    )
+
+    user_skills: Mapped[list["UserSkill"]] = relationship(
+        back_populates="user",
+        cascade="all, delete-orphan",
+    )
