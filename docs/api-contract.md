@@ -566,3 +566,40 @@ Frontend owns:
 •	match visualization
 
 No layer should silently redefine another layer's authoritative data.
+
+## Backend Integration Fixture
+
+The canonical backend-to-AI integration fixture is:
+
+`backend/tests/fixtures/integration_fixture.json`
+
+The fixture is validated by:
+
+`backend/tests/test_integration_fixture.py`
+
+The fixture demonstrates the current MVP integration contract using a candidate and opportunity example.
+
+### Authoritative Backend Match
+
+For the fixture example:
+
+- `user_id`: `1`
+- `opportunity_id`: `1`
+- authoritative backend `match_score`: `26`
+
+The backend deterministic matching service is authoritative for the MVP `match_score`.
+
+AI integrations must not replace or silently overwrite this backend score.
+
+### Integration Rules
+
+- Backend-owned IDs must be preserved.
+- Backend `user_id` maps to the AI-side candidate identifier at the integration boundary.
+- Backend `opportunity_id` maps to the AI-side job identifier at the integration boundary.
+- AI may reference only evidence IDs supplied by the backend.
+- AI explanations, strengths, gaps, recommendations, and confidence do not modify persisted evidence.
+- Verification status must come from backend verification data.
+- AI output must not mark evidence as verified without explicit backend verification support.
+- AI results must remain regenerable without modifying persisted evidence.
+
+The fixture and its test should be treated as the baseline example when implementing backend-to-AI integration.
