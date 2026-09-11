@@ -44,6 +44,7 @@ match = build_candidate_match(
     candidate=candidate,
     job=job,
     match_id=501,
+    backend_match_score=26,
 )
 
 

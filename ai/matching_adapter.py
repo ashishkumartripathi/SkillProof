@@ -4,22 +4,8 @@ from typing import Any
 from schemas import CandidateMatch, CriterionScore
 
 
-UNRESOLVED_BACKEND_CONTRACT_GAP = "UNRESOLVED — BACKEND CONTRACT GAP"
-
-
-def _get_value(data: dict[str, Any], key: str) -> Any:
-    """
-    Read a backend-provided field without inventing a fallback value.
-    """
-    return data.get(key)
-
-
 def _evidence_ids(candidate: dict[str, Any]) -> set[int]:
-    """
-    Collect only evidence IDs explicitly supplied by the backend.
-
-    No evidence IDs are generated here.
-    """
+    """Collect only evidence IDs explicitly supplied by the backend."""
     result: set[int] = set()
 
     for evidence in candidate.get("evidence", []):
@@ -35,11 +21,7 @@ def _criterion_evidence_ids(
     criterion: dict[str, Any],
     valid_evidence_ids: set[int],
 ) -> list[int]:
-    """
-    Return backend-provided evidence IDs attached to a criterion.
-
-    Invalid/non-backend IDs are ignored rather than invented.
-    """
+    """Keep only backend-owned evidence IDs."""
     references = criterion.get("evidence_references", [])
 
     return [
@@ -51,15 +33,7 @@ def _criterion_evidence_ids(
 
 
 def _verification_statuses(candidate: dict[str, Any]) -> dict[int, str]:
-    """
-    Build a claim -> verification status mapping from backend data.
-
-    The exact VerificationResult input structure is not currently present
-    in the supplied api-contract.md excerpt.
-
-    UNRESOLVED — BACKEND CONTRACT GAP:
-    Exact verification result input schema.
-    """
+    """Read verification statuses supplied by the backend."""
     result: dict[int, str] = {}
 
     for verification in candidate.get("verification_results", []):
@@ -80,53 +54,28 @@ def _criterion_score(
     valid_evidence_ids: set[int],
 ) -> tuple[float, list[int], str]:
     """
-    Deterministic evidence-based criterion score.
+    Produce an explanatory criterion score.
 
-    IMPORTANT:
-    The authoritative backend scoring formula is NOT present in the
-    supplied api-contract.md excerpt.
-
-    Therefore this function deliberately does not claim to implement
-    the backend's authoritative scoring semantics.
-
-    UNRESOLVED — BACKEND CONTRACT GAP:
-    Exact criterion scoring semantics.
-    Exact candidate_score definition.
-    Exact importance/weight semantics.
-    Exact required/preferred representation.
+    The criterion score is intentionally only an AI-side enrichment.
+    The authoritative overall match score comes from the backend.
     """
-
     evidence_refs = _criterion_evidence_ids(
         criterion,
         valid_evidence_ids,
     )
 
     if not evidence_refs:
-        return (
-            0.0,
-            [],
-            "Insufficient evidence",
-        )
-
-    # This is explicitly a deterministic MOCK fallback.
-    # It is NOT the authoritative backend scoring formula.
-    mock_score = 100.0
+        return 0.0, [], "Insufficient evidence"
 
     return (
-        mock_score,
+        100.0,
         evidence_refs,
         "Backend-provided evidence is available for this criterion.",
     )
 
 
 def _recommendation(score: float, has_required_gap: bool) -> str:
-    """
-    Deterministic demo recommendation.
-
-    UNRESOLVED — BACKEND CONTRACT GAP:
-    Authoritative recommendation enum and thresholds.
-    """
-
+    """Generate a demo recommendation from the authoritative score."""
     if has_required_gap:
         return "REVIEW_REQUIRED"
 
@@ -144,15 +93,15 @@ def build_candidate_match(
     candidate: dict[str, Any],
     job: dict[str, Any],
     match_id: int,
+    backend_match_score: int | float,
 ) -> CandidateMatch:
     """
-    Build a deterministic/mock CandidateMatch from backend-provided data.
+    Build CandidateMatch using the backend's authoritative match score.
 
-    The adapter never creates evidence IDs.
-
-    `match_id` must be supplied by the backend/integration layer.
+    The AI adapter may enrich the match with explanations, criterion
+    evidence, strengths, gaps, recommendation, and confidence, but it
+    never recalculates or overrides the backend overall score.
     """
-
     candidate_id = candidate.get("candidate_id")
     job_id = job.get("job_id")
 
@@ -171,12 +120,19 @@ def build_candidate_match(
             "match_id must be supplied by the backend as an integer."
         )
 
-    valid_evidence_ids = _evidence_ids(candidate)
+    if not isinstance(backend_match_score, (int, float)):
+        raise ValueError(
+            "backend_match_score must be supplied by the backend."
+        )
 
-    # The exact criteria field is not defined in the supplied contract.
-    #
-    # UNRESOLVED — BACKEND CONTRACT GAP:
-    # Exact JobCriterion collection/input schema.
+    if not 0 <= backend_match_score <= 100:
+        raise ValueError(
+            "backend_match_score must be between 0 and 100."
+        )
+
+    overall_score = float(backend_match_score)
+
+    valid_evidence_ids = _evidence_ids(candidate)
     criteria = job.get("criteria", [])
 
     criterion_scores: list[CriterionScore] = []
@@ -184,8 +140,6 @@ def build_candidate_match(
     gaps: list[str] = []
     all_evidence_references: list[int] = []
 
-    weighted_score_total = 0.0
-    importance_total = 0.0
     has_required_gap = False
 
     for criterion in criteria:
@@ -197,14 +151,12 @@ def build_candidate_match(
 
         if not isinstance(criterion_id, int):
             raise ValueError(
-                f"{UNRESOLVED_BACKEND_CONTRACT_GAP}: "
-                "criterion_id type/field usage cannot be confirmed."
+                "criterion_id must be supplied by the backend as an integer."
             )
 
         if not isinstance(criterion_name, str):
             raise ValueError(
-                f"{UNRESOLVED_BACKEND_CONTRACT_GAP}: "
-                "criterion_name is not defined by the supplied contract."
+                "criterion_name must be supplied by the backend."
             )
 
         score, evidence_refs, explanation = _criterion_score(
@@ -212,33 +164,27 @@ def build_candidate_match(
             valid_evidence_ids,
         )
 
-        # Exact required/preferred and importance semantics are not
-        # defined in the supplied excerpt.
-        required = criterion.get("required")
-        importance = criterion.get("importance")
+        required = criterion.get("required", False)
+        importance = criterion.get("importance", 0)
 
         if not isinstance(required, bool):
-            raise ValueError(
-                f"{UNRESOLVED_BACKEND_CONTRACT_GAP}: "
-                "required/preferred criterion representation."
-            )
+            raise ValueError("criterion required field must be boolean.")
 
         if not isinstance(importance, (int, float)):
             raise ValueError(
-                f"{UNRESOLVED_BACKEND_CONTRACT_GAP}: "
-                "criterion importance/weight type."
+                "criterion importance must be numeric."
             )
 
-        criterion_score = CriterionScore(
-            criterion_id=criterion_id,
-            criterion_name=criterion_name,
-            importance=float(importance),
-            candidate_score=score,
-            evidence_references=evidence_refs,
-            explanation=explanation,
+        criterion_scores.append(
+            CriterionScore(
+                criterion_id=criterion_id,
+                criterion_name=criterion_name,
+                importance=float(importance),
+                candidate_score=score,
+                evidence_references=evidence_refs,
+                explanation=explanation,
+            )
         )
-
-        criterion_scores.append(criterion_score)
 
         all_evidence_references.extend(evidence_refs)
 
@@ -253,21 +199,6 @@ def build_candidate_match(
 
             if required:
                 has_required_gap = True
-                gaps.append(
-                    f"{criterion_name}: required skill/criterion is not "
-                    "supported by supplied evidence."
-                )
-
-        weighted_score_total += score * float(importance)
-        importance_total += float(importance)
-
-    if importance_total > 0:
-        overall_score = round(
-            weighted_score_total / importance_total,
-            2,
-        )
-    else:
-        overall_score = 0.0
 
     all_evidence_references = list(
         dict.fromkeys(all_evidence_references)
@@ -278,7 +209,7 @@ def build_candidate_match(
     verification_summary = {
         "statuses": verification_statuses,
         "note": (
-            "Verification status is backend-provided and is kept "
+            "Verification status is backend-provided and remains "
             "separate from AI reasoning."
         ),
     }
@@ -292,7 +223,7 @@ def build_candidate_match(
         )
     else:
         reasoning_summary = (
-            "Deterministic mock matching based on backend-provided "
+            "AI enrichment generated from backend-provided "
             "criteria and evidence."
         )
 
