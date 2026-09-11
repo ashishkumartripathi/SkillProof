@@ -51,6 +51,26 @@ def create_user(
 
 
 @router.get(
+    "",
+    response_model=list[UserResponse],
+)
+def list_users(
+    role: UserRole | None = None,
+    db: Session = Depends(get_db),
+):
+    query = db.query(User)
+
+    if role is not None:
+        query = query.filter(User.role == role.value)
+
+    users = query.order_by(User.user_id).all()
+
+    return [
+        build_user_response(user, db)
+        for user in users
+    ]
+
+@router.get(
     "/{user_id}",
     response_model=UserResponse,
 )
@@ -102,3 +122,4 @@ def update_user(
     user = user_service.update_user(db, user, user_data)
 
     return build_user_response(user, db)
+
