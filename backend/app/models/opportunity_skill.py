@@ -1,5 +1,5 @@
 from sqlalchemy import ForeignKey, Integer, UniqueConstraint
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from backend.app.db.database import Base
 
@@ -48,3 +48,8 @@ class OpportunitySkill(Base):
         Integer,
         nullable=False,
     )
+    opportunity: Mapped["Opportunity"] = relationship(
+        back_populates="opportunity_skills",
+    )
+
+    skill: Mapped["Skill"] = relationship()

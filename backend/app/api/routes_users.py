@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 
 from backend.app.db.database import get_db
 from backend.app.models.user import User
-from backend.app.schemas.user import UserCreate, UserResponse, UserUpdate
+from backend.app.schemas.user import UserCreate, UserResponse, UserRole, UserUpdate
 from backend.app.services import user_service
 from backend.app.services.error_service import conflict, not_found
 
@@ -19,6 +19,7 @@ def build_user_response(user: User) -> UserResponse:
         user_id=user.user_id,
         name=user.name,
         email=user.email,
+role=UserRole(user.role),
         education=user.education,
         interests=user.interests or [],
         skills=[],

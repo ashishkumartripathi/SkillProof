@@ -33,6 +33,7 @@ class Project(Base):
         String(500),
         nullable=True,
     )
-user: Mapped["User"] = relationship(
-    back_populates="projects",
-)
+
+    user: Mapped["User"] = relationship(
+        back_populates="projects",
+    )

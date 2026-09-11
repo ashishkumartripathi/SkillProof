@@ -1,5 +1,5 @@
 from sqlalchemy import Integer, String, Text
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from backend.app.db.database import Base
 
@@ -31,4 +31,8 @@ class Opportunity(Base):
     description: Mapped[str] = mapped_column(
         Text,
         nullable=False,
+    )
+    opportunity_skills: Mapped[list["OpportunitySkill"]] = relationship(
+        back_populates="opportunity",
+        cascade="all, delete-orphan",
     )

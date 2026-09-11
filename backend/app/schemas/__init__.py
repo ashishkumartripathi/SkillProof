@@ -1,4 +1,10 @@
-from backend.app.schemas.user import UserBase, UserCreate, UserUpdate, UserResponse
+from backend.app.schemas.user import (
+    UserRole,
+    UserBase,
+    UserCreate,
+    UserUpdate,
+    UserResponse,
+)
 from backend.app.schemas.skill import SkillConfidence, SkillResponse
 from backend.app.schemas.project import ProjectBase, ProjectCreate, ProjectResponse
 from backend.app.schemas.opportunity import (

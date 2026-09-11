@@ -1,13 +1,19 @@
-from sqlalchemy import Integer, String, Text
+from sqlalchemy import CheckConstraint, Integer, String, Text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from backend.app.db.database import Base
-from backend.app.models.project import Project
 
 
 class User(Base):
     __tablename__ = "users"
+
+    __table_args__ = (
+        CheckConstraint(
+            "role IN ('student', 'recruiter')",
+            name="ck_users_role",
+        ),
+    )
 
     user_id: Mapped[int] = mapped_column(
         Integer,
@@ -27,6 +33,12 @@ class User(Base):
         index=True,
     )
 
+    role: Mapped[str] = mapped_column(
+        String(20),
+        nullable=False,
+        default="student",
+    )
+
     education: Mapped[str | None] = mapped_column(
         Text,
         nullable=True,
@@ -41,7 +53,8 @@ class User(Base):
         back_populates="user",
         cascade="all, delete-orphan",
     )
-projects: Mapped[list["Project"]] = relationship(
-    back_populates="user",
-    cascade="all, delete-orphan",
-)
+
+    projects: Mapped[list["Project"]] = relationship(
+        back_populates="user",
+        cascade="all, delete-orphan",
+    )

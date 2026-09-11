@@ -8,6 +8,7 @@ def create_user(db: Session, user_data: UserCreate) -> User:
     user = User(
         name=user_data.name,
         email=str(user_data.email),
+        role=user_data.role.value,
         education=user_data.education,
         interests=user_data.interests,
     )
@@ -33,6 +34,9 @@ def update_user(
     for field, value in update_data.items():
         if field == "email" and value is not None:
             value = str(value)
+
+        if field == "role" and value is not None:
+            value = value.value
 
         setattr(user, field, value)
 
