@@ -1,6 +1,7 @@
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 
+from backend.app.api.routes_projects import router as projects_router
 from backend.app.api.routes_users import router as users_router
 
 app = FastAPI(
@@ -47,6 +48,7 @@ async def generic_exception_handler(request: Request, exc: Exception):
 
 
 app.include_router(users_router)
+app.include_router(projects_router)
 
 
 @app.get("/api/health")

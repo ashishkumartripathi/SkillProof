@@ -1,5 +1,5 @@
 from sqlalchemy import ForeignKey, Integer, String, Text
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from backend.app.db.database import Base
 
@@ -33,3 +33,6 @@ class Project(Base):
         String(500),
         nullable=True,
     )
+user: Mapped["User"] = relationship(
+    back_populates="projects",
+)

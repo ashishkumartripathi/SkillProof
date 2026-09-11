@@ -3,6 +3,7 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from backend.app.db.database import Base
+from backend.app.models.project import Project
 
 
 class User(Base):
@@ -40,3 +41,7 @@ class User(Base):
         back_populates="user",
         cascade="all, delete-orphan",
     )
+projects: Mapped[list["Project"]] = relationship(
+    back_populates="user",
+    cascade="all, delete-orphan",
+)
