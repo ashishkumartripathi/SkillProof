@@ -495,6 +495,117 @@
 }
 }
 
+
+/* ===== SkillProof Night Mode ===== */
+body.night-mode {
+  --night-bg:#111522;
+  --night-surface:#191e2d;
+  --night-surface-2:#202638;
+  --night-text:#f4f5f8;
+  --night-muted:#aeb7ca;
+  --night-border:rgba(255,255,255,.10);
+  background:var(--night-bg);
+  color:var(--night-text);
+}
+
+body.night-mode .landing-nav { background:rgba(17,21,34,.72); }
+body.night-mode .hero { background:var(--night-bg); }
+body.night-mode .hero::before { opacity:.58; }
+body.night-mode .hero::after { opacity:.55; }
+
+body.night-mode .hero-headline,
+body.night-mode .hero-headline .period,
+body.night-mode .role-title {
+  color:var(--night-text);
+}
+
+body.night-mode .hero-sub,
+body.night-mode .role-copy,
+body.night-mode .float-meta,
+body.night-mode .hand-note {
+  color:var(--night-muted);
+}
+
+body.night-mode .hero-breadcrumb span { color:#aeb7ca; }
+body.night-mode .hero-breadcrumb .dot { color:#69748c; }
+
+body.night-mode .role-card {
+  background:rgba(25,30,45,.82);
+  border-color:var(--night-border);
+  box-shadow:0 22px 45px rgba(0,0,0,.24);
+}
+body.night-mode .role-card:hover {
+  box-shadow:0 26px 55px rgba(0,0,0,.34);
+}
+
+body.night-mode .role-icon { background:rgba(52,70,125,.55); }
+body.night-mode .role-card.recruiter .role-icon { background:rgba(110,64,48,.52); }
+body.night-mode .role-arrow { background:#29365d; }
+body.night-mode .role-card.recruiter .role-arrow { background:#59372e; }
+
+body.night-mode .float {
+  background:rgba(30,36,54,.88);
+  border-color:rgba(255,255,255,.12);
+  box-shadow:0 18px 40px rgba(0,0,0,.28);
+}
+body.night-mode .portfolio-lines {
+  background:#5d6880;
+  box-shadow:0 12px 0 #414b62;
+}
+body.night-mode .code-tag {
+  background:rgba(63,52,105,.72);
+  color:#b9a8ff;
+}
+body.night-mode .art-window {
+  background:linear-gradient(145deg,#29385f 0%,#18233f 100%);
+  border-color:rgba(255,255,255,.12);
+  box-shadow:0 35px 60px rgba(0,0,0,.30);
+}
+body.night-mode .art-window::before {
+  background:linear-gradient(140deg,rgba(255,255,255,.10),rgba(255,255,255,0));
+}
+
+body.night-mode .nav-right .secondary {
+  background:rgba(255,255,255,.07);
+  border-color:rgba(255,255,255,.14);
+  color:#f4f5f8;
+}
+
+/* Theme toggle */
+.theme-toggle {
+  width:44px;
+  height:44px;
+  margin-right:8px;
+  padding:0;
+  border:1px solid rgba(31,52,96,.12);
+  border-radius:12px;
+  background:rgba(255,255,255,.62);
+  color:#202d57;
+  display:grid;
+  place-items:center;
+  cursor:pointer;
+  font-size:18px;
+  line-height:1;
+  transition:transform .2s ease, background .2s ease, border-color .2s ease;
+}
+.theme-toggle:hover { transform:translateY(-2px); }
+body.night-mode .theme-toggle {
+  background:rgba(255,255,255,.08);
+  border-color:rgba(255,255,255,.14);
+  color:#ffd76b;
+}
+.theme-toggle .sun { display:none; }
+body.night-mode .theme-toggle .moon { display:none; }
+body.night-mode .theme-toggle .sun { display:inline; }
+
+@media(max-width:650px) {
+  .theme-toggle {
+    width:42px;
+    height:42px;
+    margin-right:4px;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -502,6 +613,9 @@
 <nav class="nav landing-nav" aria-label="Public navigation">
   <a class="logo" href="index.html">skill<span class="proof">proof</span><span class="logo-star">✦</span></a>
   <div class="nav-right">
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to night mode" title="Night mode">
+      <span class="moon">☾</span><span class="sun">☀</span>
+    </button>
     <a href="login.html" class="btn secondary sm">Log in</a>
     <a href="signup.html" class="btn sm">Sign up <span>→</span></a>
   </div>
@@ -528,7 +642,7 @@
       </p>
 
       <div class="role-grid">
-        <a class="role-card student" href="student-dashboard.html">
+        <a class="role-card student" href="login.html?role=student" data-role="student">
           <div class="role-icon">🎓</div>
           <div class="role-arrow">→</div>
           <h2 class="role-title">I'M A STUDENT</h2>
@@ -536,7 +650,7 @@
           <div class="role-cta">Continue <span>→</span></div>
         </a>
 
-        <a class="role-card recruiter" href="recruiter-dashboard.html">
+        <a class="role-card recruiter" href="login.html?role=recruiter" data-role="recruiter">
           <div class="role-icon">💼</div>
           <div class="role-arrow">→</div>
           <h2 class="role-title">I'M A RECRUITER</h2>
@@ -595,6 +709,49 @@
     </section>
   </div>
 </main>
+
+
+<script>
+  // Persistent SkillProof light/night mode.
+  const themeToggle = document.getElementById('themeToggle');
+  const savedTheme = localStorage.getItem('skillproof_theme');
+
+  if (savedTheme === 'night') {
+    document.body.classList.add('night-mode');
+  }
+
+  function updateThemeToggle() {
+    const night = document.body.classList.contains('night-mode');
+    themeToggle.setAttribute('aria-label', night ? 'Switch to light mode' : 'Switch to night mode');
+    themeToggle.setAttribute('title', night ? 'Light mode' : 'Night mode');
+  }
+
+  updateThemeToggle();
+
+  themeToggle.addEventListener('click', () => {
+    const night = document.body.classList.toggle('night-mode');
+    localStorage.setItem('skillproof_theme', night ? 'night' : 'light');
+    updateThemeToggle();
+  });
+
+  /*
+   * Public landing-page flow:
+   * New/logged-out visitors must authenticate before entering a workspace.
+   * The selected role is carried into login.html so the login page knows
+   * whether the visitor chose Student or Recruiter.
+   *
+   * Later, when real backend auth is connected, this can be extended to:
+   * - check the authenticated session
+   * - send an already-logged-in student directly to student-dashboard.html
+   * - send an already-logged-in recruiter directly to recruiter-dashboard.html
+   */
+  document.querySelectorAll('.role-card[data-role]').forEach(card => {
+    card.addEventListener('click', function () {
+      const role = this.dataset.role;
+      sessionStorage.setItem('skillproof_selected_role', role);
+    });
+  });
+</script>
 
 </body>
 </html>
