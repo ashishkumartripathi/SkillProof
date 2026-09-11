@@ -60,15 +60,33 @@ for skill in normalized_skills:
 
 github_evidence = GitHubEvidence(
     repository="example-ecommerce",
+
     languages=[
         "JavaScript",
-        "Python",
     ],
+
     source_files=84,
     commits=37,
+
     has_readme=True,
     has_tests=True,
     has_deployment=True,
+
+    dependencies=[
+        "React",
+        "Node.js",
+        "PostgreSQL",
+        "jsonwebtoken",
+    ],
+
+    relevant_files=[
+        "Dockerfile",
+        "docker-compose.yml",
+    ],
+
+    skill_references=[
+        "REST API",
+    ],
 )
 
 
