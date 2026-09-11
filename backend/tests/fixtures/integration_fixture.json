@@ -1,0 +1,110 @@
+﻿{
+  "candidate": {
+    "user_id": 1,
+    "name": "Demo Student",
+    "role": "student",
+    "education": "B.Tech Computer Science",
+    "skills": [
+      {
+        "skill_id": 1,
+        "name": "Python",
+        "score": 40,
+        "confidence": "MEDIUM",
+        "evidence_count": 2
+      },
+      {
+        "skill_id": 5,
+        "name": "SQL",
+        "score": 20,
+        "confidence": "LOW",
+        "evidence_count": 1
+      },
+      {
+        "skill_id": 3,
+        "name": "REST API",
+        "score": 5,
+        "confidence": "LOW",
+        "evidence_count": 1
+      },
+      {
+        "skill_id": 6,
+        "name": "Docker",
+        "score": 10,
+        "confidence": "LOW",
+        "evidence_count": 1
+      }
+    ],
+    "evidence": [
+      {
+        "evidence_id": 101,
+        "evidence_type": "project",
+        "title": "Backend API project",
+        "skill_ids": [1]
+      },
+      {
+        "evidence_id": 102,
+        "evidence_type": "repository",
+        "title": "GitHub backend repository",
+        "skill_ids": [1]
+      },
+      {
+        "evidence_id": 103,
+        "evidence_type": "project",
+        "title": "SQL database project",
+        "skill_ids": [5]
+      },
+      {
+        "evidence_id": 104,
+        "evidence_type": "self_declared",
+        "title": "REST API development",
+        "skill_ids": [3]
+      },
+      {
+        "evidence_id": 105,
+        "evidence_type": "certificate",
+        "title": "Docker certificate",
+        "skill_ids": [6]
+      }
+    ]
+  },
+  "opportunity": {
+    "opportunity_id": 1,
+    "title": "Backend Developer Intern",
+    "company": "SkillProof Demo Company",
+    "type": "internship",
+    "description": "Backend development internship requiring Python, SQL, REST API and Docker.",
+    "required_skills": [
+      {
+        "name": "Python",
+        "importance": 30,
+        "required_level": 80
+      },
+      {
+        "name": "SQL",
+        "importance": 20,
+        "required_level": 70
+      },
+      {
+        "name": "REST API",
+        "importance": 25,
+        "required_level": 75
+      },
+      {
+        "name": "Docker",
+        "importance": 25,
+        "required_level": 70
+      }
+    ]
+  },
+  "expected_backend_match": {
+    "user_id": 1,
+    "opportunity_id": 1,
+    "match_score": 26
+  },
+  "ai_contract": {
+    "evidence_rule": "AI may reference only evidence IDs supplied by the backend.",
+    "authoritative_score_rule": "Backend deterministic matching remains authoritative for MVP match_score.",
+    "verification_rule": "AI must not mark evidence as VERIFIED unless backend verification data explicitly supports it.",
+    "regeneration_rule": "AI explanations may be regenerated without modifying persisted evidence."
+  }
+}
