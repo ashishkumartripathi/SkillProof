@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SkillProof — Student Opportunities</title>
+<style id="theme-css">
+
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --bg: #fbf8f3;
+  --surface: rgba(255,255,255,.82);
+  --surface-solid: #ffffff;
+  --surface-soft: #f4f0ea;
+  --text-primary: #101528;
+  --text-secondary: #405170;
+  --text-muted: #98a3b6;
+  --border: rgba(32,47,79,.12);
+  --border-strong: rgba(32,47,79,.24);
+
+  --blue: #2458d8;
+  --blue-deep: #173d9f;
+  --blue-soft: #eaf0ff;
+  --purple: #7550df;
+  --purple-soft: #f0eaff;
+  --pink: #df4eaa;
+  --pink-soft: #fceaf5;
+  --coral: #ef633d;
+  --coral-soft: #fff0e9;
+  --green: #19a875;
+  --green-soft: #e8f8f1;
+  --yellow: #f1b83b;
+
+  --radius: 20px;
+  --radius-sm: 11px;
+}
+
+* { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  background: var(--bg);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--text-primary);
+  background:
+    radial-gradient(700px 380px at -5% -5%, rgba(127,92,231,.12), transparent 62%),
+    radial-gradient(600px 340px at 103% 2%, rgba(239,99,61,.11), transparent 60%),
+    radial-gradient(500px 300px at 70% 100%, rgba(61,115,239,.07), transparent 65%),
+    var(--bg);
+  font-family: 'JetBrains Mono', monospace;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  width: 230px;
+  height: 230px;
+  left: -130px;
+  bottom: 5%;
+  border-radius: 48% 52% 61% 39%;
+  background: linear-gradient(145deg, rgba(71,107,239,.16), rgba(157,111,239,.06));
+  filter: blur(2px);
+  pointer-events: none;
+  z-index: -1;
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  width: 260px;
+  height: 260px;
+  right: -150px;
+  top: 25%;
+  border-radius: 50%;
+  background: linear-gradient(145deg, rgba(238,96,60,.10), rgba(116,80,223,.07));
+  pointer-events: none;
+  z-index: -1;
+}
+
+a { color: inherit; }
+button, input, textarea, select { font: inherit; }
+
+.nav {
+  height: 76px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding: 0 4vw;
+  border-bottom: 1px solid var(--border);
+  background: rgba(251,248,243,.78);
+  backdrop-filter: blur(16px);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -.065em;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.logo .proof, .proof { color: var(--blue); }
+
+.logo-star {
+  margin-left: 5px;
+  color: var(--coral);
+  font-size: 14px;
+  transform: translateY(-9px);
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+}
+
+.nav-links a {
+  padding: 9px 11px;
+  text-decoration: none;
+  color: var(--text-muted);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  border-radius: 9px;
+  transition: .18s ease;
+}
+
+.nav-links a:hover {
+  color: var(--text-primary);
+  background: rgba(255,255,255,.65);
+}
+
+.nav-links a.active {
+  color: var(--blue);
+  background: var(--blue-soft);
+}
+
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--text-primary);
+  color: white;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.theme-toggle {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  background: rgba(255,255,255,.72);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.mobile-menu-btn {
+  display: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,.8);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid var(--blue);
+  border-radius: 10px;
+  padding: 12px 17px;
+  background: var(--blue);
+  color: white;
+  text-decoration: none;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: transform .18s, box-shadow .18s, background .18s;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 9px 25px rgba(36,88,216,.17);
+}
+
+.btn.secondary {
+  color: var(--text-primary);
+  background: rgba(255,255,255,.72);
+  border-color: var(--border-strong);
+}
+
+.btn.secondary:hover { background: white; }
+.btn.sm { padding: 8px 11px; font-size: 8px; }
+
+.kicker {
+  color: var(--text-muted);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .17em;
+  text-transform: uppercase;
+}
+
+.section-title {
+  color: var(--text-primary);
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -.04em;
+}
+
+.grid { display: grid; gap: 16px; }
+.grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+.state {
+  padding: 28px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius);
+  color: var(--text-muted);
+  background: rgba(255,255,255,.62);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.error {
+  padding: 14px 16px;
+  border: 1px solid rgba(239,99,61,.35);
+  border-radius: var(--radius-sm);
+  background: var(--coral-soft);
+  color: var(--coral);
+  font-size: 11px;
+}
+
+.fade-up { animation: fadeUp .45s ease both; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 24px 5vw 30px;
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: .12em;
+}
+
+@media (max-width: 900px) {
+  .nav { gap: 14px; }
+  .nav-links a { padding: 8px 7px; font-size: 8px; }
+  .grid-3 { grid-template-columns: repeat(2, minmax(0,1fr)); }
+}
+
+@media (max-width: 700px) {
+  .nav { height: 68px; padding: 0 5vw; }
+  .nav-links {
+    display: none;
+    position: absolute;
+    left: 5vw;
+    right: 5vw;
+    top: 74px;
+    padding: 8px;
+    flex-direction: column;
+    align-items: stretch;
+    background: rgba(255,255,255,.92);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: 0 16px 40px rgba(16,21,40,.12);
+    backdrop-filter: blur(16px);
+  }
+  .nav-links.open { display: flex; }
+  .nav-links a { padding: 12px; }
+  .mobile-menu-btn { display: block; }
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  footer { flex-direction: column; }
+}
+
+</style>
+<style>
+/* ── OPPORTUNITIES PAGE ──────────────────────────────── */
+.opp-hero {
+  padding: 6vh 5vw 4vh;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.opp-headline {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: clamp(36px, 5.5vw, 68px);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  color: var(--text-primary);
+  margin: 14px 0 14px;
+}
+.opp-headline .accent { color: var(--blue); }
+.opp-sub {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  max-width: 500px;
+  margin-bottom: 28px;
+}
+
+/* Search + filters */
+.opp-filters {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 5vw 24px;
+  display: grid;
+  grid-template-columns: 1fr repeat(3, auto);
+  gap: 10px;
+  align-items: end;
+}
+.search-wrap {
+  position: relative;
+}
+.search-wrap::before {
+  content: '⌕';
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  font-size: 16px;
+  pointer-events: none;
+}
+.search-wrap input {
+  padding-left: 36px;
+}
+.filter-select {
+  min-width: 130px;
+}
+
+/* Results count */
+.opp-results-meta {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 5vw 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.results-count {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* Opportunity cards */
+.opp-list {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 5vw 8vh;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.opp-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+  text-decoration: none;
+  color: inherit;
+  position: relative;
+  overflow: hidden;
+}
+.opp-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 32px rgba(16,21,40,0.09);
+  border-color: var(--border-strong);
+}
+
+.opp-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+.opp-card-info { flex: 1; }
+.opp-card-type {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+.opp-card-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+.opp-card-company {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.opp-match-badge {
+  background: var(--blue);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: #FFFFFF;
+  text-align: center;
+  white-space: nowrap;
+  flex-shrink: 0;
+  min-width: 64px;
+}
+.opp-match-badge .match-sublabel {
+  display: block;
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-top: 2px;
+  opacity: 0.75;
+}
+
+.opp-card-desc {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.opp-required-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.opp-card-footer {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.opp-strength-wrap, .opp-gap-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* No results */
+.no-results {
+  grid-column: 1 / -1;
+}
+
+/* ── POLISHED CONTROLS ─────────────────────────────── */
+.opp-filters { gap: 12px; }
+.search-wrap input, .filter-select, #sort {
+  height: 46px; box-sizing: border-box; border: 1px solid #d9dde5;
+  border-radius: 12px; background: rgba(255,255,255,0.82);
+  color: var(--text-primary); font-family: 'JetBrains Mono', monospace; font-size: 12px;
+  outline: none; box-shadow: 0 4px 14px rgba(16,21,40,0.035);
+  transition: border-color .18s ease, box-shadow .18s ease, background .18s ease, transform .18s ease;
+}
+.search-wrap input { width: 100%; }
+.search-wrap input:hover, .filter-select:hover, #sort:hover { border-color:#c4cad5; background:#fff; }
+.search-wrap input:focus, .filter-select:focus, #sort:focus {
+  border-color:var(--blue); background:#fff;
+  box-shadow:0 0 0 3px rgba(47,99,220,.10), 0 6px 18px rgba(16,21,40,.045);
+}
+.filter-select, #sort { padding:0 34px 0 13px; cursor:pointer; }
+.opp-card { border-radius:16px; box-shadow:0 6px 22px rgba(16,21,40,.035); }
+.opp-card:hover { transform:translateY(-2px); box-shadow:0 12px 30px rgba(16,21,40,.075); }
+.opp-match-badge { border-radius:12px; }
+.btn.sm { border-radius:10px; }
+
+@media (max-width: 768px) {
+  .opp-filters {
+    grid-template-columns: 1fr;
+  }
+  .opp-list {
+    grid-template-columns: 1fr;
+  }
+  .opp-card-footer {
+    grid-template-columns: 1fr;
+  }
+}
+
+.role-badge {
+  display:inline-flex;
+  align-items:center;
+  padding:6px 9px;
+  border:1px solid var(--border);
+  border-radius:999px;
+  font-family:'JetBrains Mono',monospace;
+  font-size:8px;
+  font-weight:800;
+  letter-spacing:.14em;
+  color:var(--text-muted);
+  background:var(--surface);
+}
+@media (max-width: 760px) {
+  .role-badge { display:none; }
+}
+</style>
+<style>
+/* ===== SkillProof Night Mode ===== */
+body.night-mode{
+  --bg:#111522;--surface:rgba(25,30,45,.88);--surface-solid:#191e2d;
+  --surface-soft:#202638;--text-primary:#f4f5f8;--text-secondary:#aeb7ca;
+  --text-muted:#8490a8;--border:rgba(255,255,255,.10);--border-strong:rgba(255,255,255,.18);
+  --blue-soft:#1d2c55;--purple-soft:#30264f;--pink-soft:#45273c;--coral-soft:#4b2d27;--green-soft:#173b31;
+  background:var(--bg)!important;color:var(--text-primary);
+}
+body.night-mode,body.night-mode .page,body.night-mode main{background-color:var(--bg);}
+body.night-mode .nav{background:rgba(17,21,34,.82);border-color:var(--border);}
+body.night-mode .nav-links a:hover{background:rgba(255,255,255,.07);color:var(--text-primary);}
+body.night-mode .nav-links a.active{background:var(--blue-soft);color:#7fa3ff;}
+body.night-mode .role-badge{background:var(--surface);border-color:var(--border);color:var(--text-muted);}
+body.night-mode .hero,.night-mode .auth-panel,.night-mode .signup-panel{background:var(--bg);}
+body.night-mode .auth-visual,.night-mode .signup-visual{background:#171c2a;}
+body.night-mode .auth-panel:before{opacity:.45;}
+body.night-mode h1,body.night-mode h2,body.night-mode h3,
+body.night-mode .hero-headline,body.night-mode .profile-headline,
+body.night-mode .skills-headline,body.night-mode .opp-detail-headline,
+body.night-mode .visual-title,body.night-mode .big-title{color:var(--text-primary);}
+body.night-mode .sub,body.night-mode .intro,body.night-mode .auth-intro,
+body.night-mode .profile-sub,body.night-mode .skills-sub,body.night-mode .detail-desc,
+body.night-mode .project-desc,body.night-mode .role-copy{color:var(--text-secondary);}
+body.night-mode .job,body.night-mode .quick-card,body.night-mode .notice,
+body.night-mode .empty,body.night-mode .detail-section,body.night-mode .project-card,
+body.night-mode .skill-detail-card,body.night-mode .info-panel,
+body.night-mode .opp-card,body.night-mode .add-project-panel,
+body.night-mode .proof-card,body.night-mode .float,
+body.night-mode .auth-card,body.night-mode .signup-box{
+  background:var(--surface);border-color:var(--border);
+}
+body.night-mode input,body.night-mode textarea,body.night-mode select{
+  background:#171c2a;color:var(--text-primary);border-color:var(--border-strong);
+}
+body.night-mode input::placeholder,body.night-mode textarea::placeholder{color:#68748c;}
+body.night-mode .role-select label,body.night-mode .login-role button{
+  background:#171c2a;color:var(--text-secondary);border-color:var(--border-strong);
+}
+body.night-mode .check-row,body.night-mode .login-note,
+body.night-mode .field label,body.night-mode label{color:var(--text-secondary);}
+body.night-mode .role-context{background:#202b49;border-color:#33456f;color:#aeb7ca;}
+body.night-mode .recruiter-context{background:#402a25;border-color:#684038;}
+body.night-mode .proof-line{background:#465067;}
+body.night-mode .project-footer,body.night-mode .job-meta{border-color:var(--border);}
+body.night-mode .art-window{background:linear-gradient(145deg,#29385f,#18233f);border-color:var(--border);}
+body.night-mode .theme-toggle{
+  background:rgba(255,255,255,.08);border-color:var(--border);color:#ffd76b;
+}
+.theme-toggle{
+  width:42px;height:42px;margin-left:2px;padding:0;border:1px solid rgba(32,47,79,.14);
+  border-radius:11px;background:rgba(255,255,255,.7);color:#202d57;display:grid;
+  place-items:center;cursor:pointer;font-size:18px;line-height:1;transition:.2s;flex-shrink:0;
+}
+.theme-toggle:hover{transform:translateY(-2px);}
+.theme-toggle .sun{display:none;}
+body.night-mode .theme-toggle .moon{display:none;}
+body.night-mode .theme-toggle .sun{display:inline;}
+</style>
+</head>
+<body>
+
+<nav class="nav" role="navigation" aria-label="Student navigation">
+  <a class="logo" href="student-dashboard.html">skill<span class="proof">proof</span><span class="logo-star" aria-hidden="true">✦</span></a>
+  <div class="nav-links" id="nav-links">
+    <a href="student-profile.html" class="" >My Proof</a>
+    <a href="student-dashboard.html" class="" >Dashboard</a>
+    <a href="student-opportunities.html" class="active" aria-current="page">Opportunities</a>
+    <a href="student-skills.html" class="" >Skills</a>
+    <a href="student-applications.html" class="" >Applications</a>
+  </div>
+  <div class="nav-right">
+    <span class="role-badge">STUDENT</span>
+    <div class="avatar" aria-label="User avatar">SP</div>
+    <button class="mobile-menu-btn" aria-label="Toggle navigation" aria-controls="nav-links">☰</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="opp-hero" role="banner">
+  <div class="kicker" style="margin-bottom:12px">Opportunity Matching</div>
+  <h1 class="opp-headline">FIND WHERE<br>YOUR <span class="accent">PROOF</span> FITS.</h1>
+  <p class="opp-sub">Explore opportunities based on demonstrated skills — not just keywords.</p>
+</header>
+
+<!-- FILTERS -->
+<div class="opp-filters" role="search" aria-label="Filter opportunities">
+  <div class="search-wrap">
+    <input type="search" id="search" placeholder="Search opportunities…" aria-label="Search opportunities">
+  </div>
+  <select id="type" class="filter-select" aria-label="Filter by type">
+    <option value="">All types</option>
+  </select>
+  <select id="skill" class="filter-select" aria-label="Filter by skill">
+    <option value="">All skills</option>
+  </select>
+  <select id="sort" aria-label="Sort by">
+    <option value="match">Best Match</option>
+    <option value="score">Highest Score</option>
+    <option value="newest">Newest</option>
+  </select>
+</div>
+
+<!-- RESULTS META -->
+<div class="opp-results-meta" aria-live="polite" aria-atomic="true">
+  <span class="results-count" id="results-count"></span>
+</div>
+
+<!-- OPPORTUNITIES LIST -->
+<div id="opportunities-root" class="opp-list" role="list" aria-label="Opportunities list">
+  <div class="state no-results">Loading opportunities...</div>
+</div>
+
+<footer>
+  <span>SKILLPROOF / EVIDENCE-BASED WORKSPACE</span>
+  <span>PROOF OVER CLAIMS.</span>
+</footer>
+
+<script src="assets/js/api.js"></script>
+<script>
+let allOpportunities = [];
+
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
+function skillName(skill) {
+  if (typeof skill === "string") return skill;
+  return skill?.name || skill?.skill_name || "";
+}
+
+function setupFadeIn() {
+  document.querySelectorAll(".fade-up").forEach((el, index) => {
+    el.style.animationDelay = `${index * 40}ms`;
+  });
+}
+
+function renderOpportunities() {
+  const searchEl = document.getElementById("search");
+  const typeEl = document.getElementById("type");
+  const skillEl = document.getElementById("skill");
+  const sortEl = document.getElementById("sort");
+  const root = document.getElementById("opportunities-root");
+
+  if (!searchEl || !typeEl || !skillEl || !sortEl || !root) {
+    console.error("[SkillProof] Opportunities page elements are missing.");
+    return;
+  }
+
+  const q = searchEl.value.toLowerCase().trim();
+  const type = typeEl.value;
+  const skill = skillEl.value;
+  const sort = sortEl.value;
+
+  let items = [...allOpportunities];
+
+  items = items.filter(o => {
+    const text = `${o.title || ""} ${o.company || ""} ${o.description || ""}`.toLowerCase();
+
+    const skills = (o.required_skills || [])
+      .map(skillName)
+      .filter(Boolean)
+      .map(s => s.toLowerCase());
+
+    return (
+      (!q || text.includes(q) || skills.some(s => s.includes(q))) &&
+      (!type || o.type === type) &&
+      (!skill || skills.some(s => s.includes(skill.toLowerCase())))
+    );
+  });
+
+  if (sort === "newest") {
+    items.sort((a, b) =>
+      String(b.date || "").localeCompare(String(a.date || ""))
+    );
+  } else {
+    items.sort((a, b) =>
+      (b.match_score ?? -1) - (a.match_score ?? -1)
+    );
+  }
+
+  const count = document.getElementById("results-count");
+  if (count) {
+    count.textContent =
+      `${items.length} opportunit${items.length === 1 ? "y" : "ies"}`;
+  }
+
+  if (!items.length) {
+    root.innerHTML = `
+      <div class="state no-results">
+        <div class="state-title">No opportunities match.</div>
+        Try adjusting your filters or search terms.
+      </div>`;
+    return;
+  }
+
+  root.innerHTML = items.map(oppCard).join("");
+  setupFadeIn();
+}
+
+function oppCard(o) {
+  const id = o.opportunity_id || o.id;
+  const score = o.match_score ?? null;
+
+  const requiredSkills = (o.required_skills || [])
+    .map(skillName)
+    .filter(Boolean);
+
+  const strengths = (o.strengths || []).slice(0, 3);
+  const gaps = (o.gaps || []).slice(0, 2);
+
+  let scoreBg = "var(--blue)";
+
+  if (score != null) {
+    if (score >= 75) {
+      scoreBg = "var(--green)";
+    } else if (score < 50) {
+      scoreBg = "var(--coral)";
+    }
+  }
+
+  return `
+    <article
+      class="opp-card fade-up"
+      role="listitem"
+      aria-label="${escapeHtml(o.title)} at ${escapeHtml(o.company || "")}"
+    >
+      <div class="opp-card-top">
+        <div class="opp-card-info">
+          <div class="opp-card-type">
+            ${escapeHtml(o.type || "Opportunity")}
+          </div>
+
+          <div class="opp-card-title">
+            ${escapeHtml(o.title || "")}
+          </div>
+
+          <div class="opp-card-company">
+            ${escapeHtml(o.company || "")}
+          </div>
+        </div>
+
+        ${
+          score != null
+            ? `
+          <div
+            class="opp-match-badge"
+            style="background:${scoreBg}"
+            aria-label="Estimated match: ${score}%"
+          >
+            ${escapeHtml(score)}%
+            <span class="match-sublabel">match</span>
+          </div>`
+            : ""
+        }
+      </div>
+
+      ${
+        o.description
+          ? `<div class="opp-card-desc">${escapeHtml(o.description)}</div>`
+          : ""
+      }
+
+      ${
+        requiredSkills.length
+          ? `
+        <div>
+          <div class="opp-required-label">Required Skills</div>
+          <div class="tags">
+            ${requiredSkills
+              .map(
+                s => `<span class="tag">${escapeHtml(s)}</span>`
+              )
+              .join("")}
+          </div>
+        </div>`
+          : ""
+      }
+
+      <div class="opp-card-footer">
+        ${
+          strengths.length
+            ? `
+          <div class="opp-strength-wrap">
+            <div class="opp-required-label">Strengths</div>
+            <div class="tags">
+              ${strengths
+                .map(
+                  s => `<span class="tag green">${escapeHtml(s)}</span>`
+                )
+                .join("")}
+            </div>
+          </div>`
+            : "<div></div>"
+        }
+
+        ${
+          gaps.length
+            ? `
+          <div class="opp-gap-wrap">
+            <div class="opp-required-label">Gap</div>
+            <div class="tags">
+              ${gaps
+                .map(
+                  g => `<span class="tag coral">${escapeHtml(g)}</span>`
+                )
+                .join("")}
+            </div>
+          </div>`
+            : ""
+        }
+      </div>
+
+      <div>
+        <a
+          class="btn sm"
+          href="student-opportunity.html?id=${encodeURIComponent(id || "")}"
+        >
+          VIEW DETAILS <span class="arrow">&rarr;</span>
+        </a>
+      </div>
+    </article>
+  `;
+}
+
+async function loadOpportunities() {
+  const root = document.getElementById("opportunities-root");
+
+  if (!root) {
+    console.error("[SkillProof] opportunities-root not found.");
+    return;
+  }
+
+  root.innerHTML = `
+    <div class="state no-results">
+      Loading opportunities...
+    </div>`;
+
+  try {
+    const data = await api.getOpportunities();
+
+    allOpportunities = Array.isArray(data)
+      ? data
+      : (data.opportunities || []);
+
+    console.log(
+      "[SkillProof] Loaded opportunities:",
+      allOpportunities.length
+    );
+
+    const types = [
+      ...new Set(
+        allOpportunities
+          .map(o => o.type)
+          .filter(Boolean)
+      )
+    ];
+
+    const skills = [
+      ...new Set(
+        allOpportunities
+          .flatMap(o =>
+            (o.required_skills || [])
+              .map(skillName)
+              .filter(Boolean)
+          )
+      )
+    ];
+
+    document.getElementById("type").innerHTML =
+      `<option value="">All types</option>` +
+      types
+        .map(x => `<option value="${escapeHtml(x)}">${escapeHtml(x)}</option>`)
+        .join("");
+
+    document.getElementById("skill").innerHTML =
+      `<option value="">All skills</option>` +
+      skills
+        .map(x => `<option value="${escapeHtml(x)}">${escapeHtml(x)}</option>`)
+        .join("");
+
+    renderOpportunities();
+
+  } catch (e) {
+    console.error("[SkillProof] Failed to load opportunities:", e);
+
+    root.innerHTML = `
+      <div class="state error no-results">
+        <div class="state-title">Something went wrong.</div>
+        ${escapeHtml(e.message || "Unable to load opportunities.")}
+        <div class="actions" style="justify-content:center;margin-top:14px">
+          <button
+            class="btn secondary sm"
+            onclick="loadOpportunities()"
+          >
+            Try Again
+          </button>
+        </div>
+      </div>`;
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  ["search", "type", "skill", "sort"].forEach(id => {
+    const element = document.getElementById(id);
+
+    if (element) {
+      element.addEventListener("input", renderOpportunities);
+      element.addEventListener("change", renderOpportunities);
+    }
+  });
+
+  loadOpportunities();
+});
+</script>
+

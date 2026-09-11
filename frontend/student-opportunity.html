@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SkillProof — Opportunity Match</title>
+<link rel="stylesheet" href="assets/css/theme.css">
+<style>
+/* ── OPPORTUNITY DETAIL PAGE ─────────────────────────── */
+.opp-detail-hero {
+  padding: 6vh 5vw 4vh;
+  max-width: 1200px;
+  margin: 0 auto;
+  position: relative;
+}
+.opp-detail-kicker {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.opp-detail-kicker a {
+  color: var(--text-muted);
+  text-decoration: none;
+}
+.opp-detail-kicker a:hover { color: var(--blue); }
+.opp-detail-kicker .sep { opacity: 0.4; }
+
+.opp-detail-headline {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: clamp(34px, 5.5vw, 72px);
+  font-weight: 800;
+  line-height: 0.88;
+  letter-spacing: -0.05em;
+  color: var(--text-primary);
+  margin: 0 0 16px;
+}
+
+.opp-detail-meta {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 0;
+}
+.opp-detail-company {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.opp-detail-type {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 3px 8px;
+}
+
+/* Main layout */
+.opp-detail-layout {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 5vw 8vh;
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 32px;
+  align-items: start;
+}
+
+/* LEFT: main content */
+.detail-main { display: flex; flex-direction: column; gap: 24px; }
+
+.detail-section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px;
+}
+.detail-section-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.detail-desc {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-secondary);
+  line-height: 1.7;
+  margin-bottom: 20px;
+}
+
+/* Required skill items */
+.req-skill-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.req-skill-item:last-child { border-bottom: none; }
+.req-skill-name {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.req-skill-level {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+/* Why this match — reasons list */
+.reason-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+.reason-item:last-child { border-bottom: none; }
+.reason-icon {
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: var(--blue-soft);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  font-size: 9px;
+  color: var(--blue);
+  font-weight: 700;
+  margin-top: 2px;
+}
+
+/* Skill gap comparison */
+.gap-compare {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 16px;
+  align-items: center;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+.gap-compare:last-child { border-bottom: none; }
+.gap-col { display: flex; flex-direction: column; gap: 6px; }
+.gap-col-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.gap-col-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  color: var(--text-primary);
+}
+.gap-col-val.negative { color: var(--coral); }
+.gap-col-skill {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.gap-arrow {
+  font-size: 18px;
+  color: var(--border-strong);
+}
+
+/* RIGHT: sidebar */
+.detail-sidebar { display: flex; flex-direction: column; gap: 20px; }
+
+/* MATCH SCORE CARD */
+.match-score-card {
+  background: var(--text-primary);
+  border-radius: var(--radius);
+  padding: 28px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+body.dark .match-score-card {
+  background: var(--blue-deep);
+  border: 1px solid var(--border);
+}
+.match-score-card .na-blob {
+  position: absolute;
+  width: 200px; height: 200px;
+  border-radius: 50%;
+  background: var(--blue);
+  filter: blur(70px);
+  opacity: 0.15;
+  bottom: -20%; right: -10%;
+  pointer-events: none;
+}
+
+.score-arc-wrap { position: relative; }
+
+/* Strength / gap in sidebar */
+.sidebar-section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.sidebar-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+/* CLOSE THE GAP / NEXT ACTION */
+.close-gap-card {
+  background: var(--text-primary);
+  border-radius: var(--radius);
+  padding: 24px;
+  position: relative;
+  overflow: hidden;
+}
+body.dark .close-gap-card {
+  background: linear-gradient(135deg, var(--blue-deep), var(--surface-soft));
+  border: 1px solid var(--border);
+}
+.close-gap-tag {
+  display: inline-block;
+  background: var(--coral);
+  color: #fff;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 3px;
+  margin-bottom: 12px;
+}
+.close-gap-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: #FFFFFF;
+  line-height: 1.2;
+  margin-bottom: 10px;
+}
+.close-gap-meta {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: rgba(255,255,255,0.5);
+  line-height: 1.6;
+  margin-bottom: 14px;
+}
+.close-gap-meta .hl { color: var(--blue); font-weight: 600; }
+.close-gap-improvement {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--green-soft);
+  border: 1px solid var(--green);
+  border-radius: 4px;
+  padding: 6px 12px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--green);
+  margin-bottom: 14px;
+}
+.cg-blob {
+  position: absolute;
+  width: 150px; height: 150px;
+  border-radius: 50%;
+  background: var(--purple);
+  filter: blur(60px);
+  opacity: 0.1;
+  bottom: -10%; right: -10%;
+  pointer-events: none;
+}
+
+@media (max-width: 900px) {
+  .opp-detail-layout { grid-template-columns: 1fr; }
+  .detail-sidebar { order: -1; }
+  .match-score-card { flex-direction: row; align-items: center; }
+}
+
+.role-badge {
+  display:inline-flex;
+  align-items:center;
+  padding:6px 9px;
+  border:1px solid var(--border);
+  border-radius:999px;
+  font-family:'JetBrains Mono',monospace;
+  font-size:8px;
+  font-weight:800;
+  letter-spacing:.14em;
+  color:var(--text-muted);
+  background:var(--surface);
+}
+@media (max-width: 760px) {
+  .role-badge { display:none; }
+}
+</style>
+<style>
+/* ===== SkillProof Night Mode ===== */
+body.night-mode{
+  --bg:#111522;--surface:rgba(25,30,45,.88);--surface-solid:#191e2d;
+  --surface-soft:#202638;--text-primary:#f4f5f8;--text-secondary:#aeb7ca;
+  --text-muted:#8490a8;--border:rgba(255,255,255,.10);--border-strong:rgba(255,255,255,.18);
+  --blue-soft:#1d2c55;--purple-soft:#30264f;--pink-soft:#45273c;--coral-soft:#4b2d27;--green-soft:#173b31;
+  background:var(--bg)!important;color:var(--text-primary);
+}
+body.night-mode,body.night-mode .page,body.night-mode main{background-color:var(--bg);}
+body.night-mode .nav{background:rgba(17,21,34,.82);border-color:var(--border);}
+body.night-mode .nav-links a:hover{background:rgba(255,255,255,.07);color:var(--text-primary);}
+body.night-mode .nav-links a.active{background:var(--blue-soft);color:#7fa3ff;}
+body.night-mode .role-badge{background:var(--surface);border-color:var(--border);color:var(--text-muted);}
+body.night-mode .hero,.night-mode .auth-panel,.night-mode .signup-panel{background:var(--bg);}
+body.night-mode .auth-visual,.night-mode .signup-visual{background:#171c2a;}
+body.night-mode .auth-panel:before{opacity:.45;}
+body.night-mode h1,body.night-mode h2,body.night-mode h3,
+body.night-mode .hero-headline,body.night-mode .profile-headline,
+body.night-mode .skills-headline,body.night-mode .opp-detail-headline,
+body.night-mode .visual-title,body.night-mode .big-title{color:var(--text-primary);}
+body.night-mode .sub,body.night-mode .intro,body.night-mode .auth-intro,
+body.night-mode .profile-sub,body.night-mode .skills-sub,body.night-mode .detail-desc,
+body.night-mode .project-desc,body.night-mode .role-copy{color:var(--text-secondary);}
+body.night-mode .job,body.night-mode .quick-card,body.night-mode .notice,
+body.night-mode .empty,body.night-mode .detail-section,body.night-mode .project-card,
+body.night-mode .skill-detail-card,body.night-mode .info-panel,
+body.night-mode .opp-card,body.night-mode .add-project-panel,
+body.night-mode .proof-card,body.night-mode .float,
+body.night-mode .auth-card,body.night-mode .signup-box{
+  background:var(--surface);border-color:var(--border);
+}
+body.night-mode input,body.night-mode textarea,body.night-mode select{
+  background:#171c2a;color:var(--text-primary);border-color:var(--border-strong);
+}
+body.night-mode input::placeholder,body.night-mode textarea::placeholder{color:#68748c;}
+body.night-mode .role-select label,body.night-mode .login-role button{
+  background:#171c2a;color:var(--text-secondary);border-color:var(--border-strong);
+}
+body.night-mode .check-row,body.night-mode .login-note,
+body.night-mode .field label,body.night-mode label{color:var(--text-secondary);}
+body.night-mode .role-context{background:#202b49;border-color:#33456f;color:#aeb7ca;}
+body.night-mode .recruiter-context{background:#402a25;border-color:#684038;}
+body.night-mode .proof-line{background:#465067;}
+body.night-mode .project-footer,body.night-mode .job-meta{border-color:var(--border);}
+body.night-mode .art-window{background:linear-gradient(145deg,#29385f,#18233f);border-color:var(--border);}
+body.night-mode .theme-toggle{
+  background:rgba(255,255,255,.08);border-color:var(--border);color:#ffd76b;
+}
+.theme-toggle{
+  width:42px;height:42px;margin-left:2px;padding:0;border:1px solid rgba(32,47,79,.14);
+  border-radius:11px;background:rgba(255,255,255,.7);color:#202d57;display:grid;
+  place-items:center;cursor:pointer;font-size:18px;line-height:1;transition:.2s;flex-shrink:0;
+}
+.theme-toggle:hover{transform:translateY(-2px);}
+.theme-toggle .sun{display:none;}
+body.night-mode .theme-toggle .moon{display:none;}
+body.night-mode .theme-toggle .sun{display:inline;}
+</style>
+</head>
+<body>
+
+<nav class="nav" role="navigation" aria-label="Student navigation">
+  <a class="logo" href="student-dashboard.html">skill<span class="proof">proof</span><span class="logo-star" aria-hidden="true">✦</span></a>
+  <div class="nav-links" id="nav-links">
+    <a href="student-profile.html" class="" >My Proof</a>
+    <a href="student-dashboard.html" class="" >Dashboard</a>
+    <a href="student-opportunities.html" class="active" aria-current="page">Opportunities</a>
+    <a href="student-skills.html" class="" >Skills</a>
+    <a href="student-applications.html" class="" >Applications</a>
+  </div>
+  <div class="nav-right">
+    <span class="role-badge">STUDENT</span>
+    <div class="avatar" aria-label="User avatar">SP</div>
+    <button class="mobile-menu-btn" aria-label="Toggle navigation" aria-controls="nav-links">☰</button>
+  </div>
+</nav>
+
+<!-- Content root -->
+<div id="opportunity-root" style="min-height:70vh">
+  <div class="opp-detail-hero">
+    <div class="state">Loading opportunity...</div>
+  </div>
+</div>
+
+<footer>
+  <span>SKILLPROOF / EVIDENCE-BASED WORKSPACE</span>
+  <span>PROOF OVER CLAIMS.</span>
+</footer>
+
+<script src="assets/js/api.js"></script>
+<script>
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
+function renderMatchArc(id, score, size = 140) {
+  const svg = document.getElementById(id);
+  if (!svg) return;
+
+  const value = Math.max(0, Math.min(100, Number(score) || 0));
+  const center = size / 2;
+  const radius = (size / 2) - 12;
+  const circumference = 2 * Math.PI * radius;
+  const offset = circumference - (value / 100) * circumference;
+
+  svg.setAttribute("viewBox", `0 0 ${size} ${size}`);
+  svg.innerHTML = `
+    <circle
+      cx="${center}"
+      cy="${center}"
+      r="${radius}"
+      fill="none"
+      stroke="rgba(255,255,255,0.12)"
+      stroke-width="8"
+    />
+    <circle
+      cx="${center}"
+      cy="${center}"
+      r="${radius}"
+      fill="none"
+      stroke="white"
+      stroke-width="8"
+      stroke-linecap="round"
+      stroke-dasharray="${circumference}"
+      stroke-dashoffset="${offset}"
+      transform="rotate(-90 ${center} ${center})"
+    />
+    <text
+      x="${center}"
+      y="${center + 8}"
+      text-anchor="middle"
+      fill="white"
+      font-size="${Math.round(size * 0.2)}"
+      font-weight="700"
+      font-family="JetBrains Mono, monospace"
+    >${value}%</text>
+  `;
+}
+function setupFadeIn() {
+  document.querySelectorAll(".fade-in").forEach((el, index) => {
+    el.style.animationDelay = `${index * 60}ms`;
+  });
+}
+function skillName(skill) {
+  if (typeof skill === "string") return skill;
+  return skill?.name || skill?.skill_name || skill?.skill || "";
+}
+</script>
+<script>
+function renderOpportunityDetail(opportunity, match) {
+  const m = match?.match || match;
+  const root = document.getElementById("opportunity-root");
+  const score = m?.match_score ?? null;
+  const strengths = m?.strengths || [];
+  const gaps = m?.gaps || [];
+  const reasons = m?.reasons || [];
+  const nextAction = m?.next_action;
+  const requiredSkills = opportunity.required_skills || [];
+
+  root.innerHTML = `
+    <!-- HERO -->
+    <header class="opp-detail-hero" role="banner">
+      <div class="opp-detail-kicker">
+        <a href="student-opportunities.html">Opportunities</a>
+        <span class="sep">/</span>
+        <span>Match Detail</span>
+      </div>
+      <h1 class="opp-detail-headline">${escapeHtml(opportunity.title || m?.title || "Opportunity")}</h1>
+      <div class="opp-detail-meta">
+        ${opportunity.company ? `<div class="opp-detail-company">${escapeHtml(opportunity.company)}</div>` : ""}
+        ${opportunity.type ? `<div class="opp-detail-type">${escapeHtml(opportunity.type)}</div>` : ""}
+      </div>
+    </header>
+
+    <!-- LAYOUT -->
+    <div class="opp-detail-layout">
+
+      <!-- LEFT: Main content -->
+      <main class="detail-main" role="main">
+
+        <!-- About this opportunity -->
+        <section class="detail-section fade-up" aria-label="Opportunity description">
+          <div class="detail-section-title">About This Opportunity</div>
+          ${opportunity.description ? `<div class="detail-desc">${escapeHtml(opportunity.description)}</div>` : ""}
+          ${requiredSkills.length ? `
+            <div>
+              <div class="detail-section-title" style="border-top:1px solid var(--border);padding-top:16px;margin-top:4px">
+                Required Skills
+              </div>
+              ${requiredSkills.map(s => {
+                const name = skillName(s);
+                const level = s?.required_level ?? null;
+                return `<div class="req-skill-item">
+                  <div class="req-skill-name">${escapeHtml(name)}</div>
+                  ${level != null ? `<div class="req-skill-level">Required: ${escapeHtml(level)}</div>` : ""}
+                </div>`;
+              }).join("")}
+            </div>` : ""}
+        </section>
+
+        <!-- Why this match -->
+        ${reasons.length ? `
+          <section class="detail-section fade-up" aria-label="Match reasons" style="transition-delay:0.08s">
+            <div class="detail-section-title">Why This Match?</div>
+            ${reasons.map((r, i) => `
+              <div class="reason-item">
+                <div class="reason-icon" aria-hidden="true">${i + 1}</div>
+                <div>${escapeHtml(typeof r === "string" ? r : r.reason || "")}</div>
+              </div>`).join("")}
+          </section>` : ""}
+
+        <!-- Skill gap analysis -->
+        ${gaps.length ? `
+          <section class="detail-section fade-up" aria-label="Skill gap analysis" style="transition-delay:0.16s">
+            <div class="detail-section-title">Skill Gap Analysis</div>
+            ${gaps.map(g => {
+              const gapName = typeof g === "string" ? g : (g.skill_name || g.skill || g);
+              const cur  = typeof g === "object" ? (g.current_level  ?? null) : null;
+              const req  = typeof g === "object" ? (g.required_level ?? null) : null;
+              const diff = typeof g === "object" ? (g.difference ?? (req != null && cur != null ? req - cur : null)) : null;
+              return `<div class="gap-compare">
+                <div class="gap-col">
+                  <div class="gap-col-label">Your Level</div>
+                  <div class="gap-col-val">${cur != null ? escapeHtml(cur) : "—"}</div>
+                  <div class="gap-col-skill">${escapeHtml(gapName)}</div>
+                </div>
+                <div class="gap-arrow" aria-hidden="true">→</div>
+                <div class="gap-col" style="align-items:flex-end;text-align:right">
+                  <div class="gap-col-label">Required</div>
+                  <div class="gap-col-val">${req != null ? escapeHtml(req) : "—"}</div>
+                  ${diff != null ? `<div class="gap-col-val negative" style="font-size:16px">Gap: ${escapeHtml(diff)}</div>` : ""}
+                </div>
+              </div>`;
+            }).join("")}
+          </section>` : ""}
+
+      </main>
+
+      <!-- RIGHT: Sidebar -->
+      <aside class="detail-sidebar" role="complementary" aria-label="Match score and next steps">
+
+        <!-- MATCH SCORE -->
+        <div class="match-score-card" aria-label="Estimated match score">
+          <div class="na-blob" aria-hidden="true"></div>
+          <div style="text-align:center">
+            <div style="font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;color:rgba(255,255,255,0.4);margin-bottom:10px">
+              Estimated Match
+            </div>
+            <svg id="match-arc" class="match-arc-svg" width="140" height="140" role="img"
+              aria-label="${score != null ? 'Match score: ' + score + '%' : 'Match score unavailable'}">
+            </svg>
+          </div>
+        </div>
+
+        <!-- STRENGTHS -->
+        ${strengths.length ? `
+          <div class="sidebar-section fade-up" aria-label="Your strengths">
+            <div class="sidebar-title">Your Strengths</div>
+            <div class="tags">
+              ${strengths.map(s => `<span class="tag green" aria-label="Strength: ${escapeHtml(s)}">${escapeHtml(s)}</span>`).join("")}
+            </div>
+          </div>` : ""}
+
+        <!-- GAPS -->
+        ${gaps.length ? `
+          <div class="sidebar-section fade-up" aria-label="Skill gaps">
+            <div class="sidebar-title">Your Gaps</div>
+            <div class="tags">
+              ${gaps.map(g => {
+                const n = typeof g === "string" ? g : (g.skill_name || g.skill || "");
+                return `<span class="tag coral" aria-label="Gap: ${escapeHtml(n)}">${escapeHtml(n)}</span>`;
+              }).join("")}
+            </div>
+          </div>` : ""}
+
+        <!-- CLOSE THE GAP / NEXT ACTION -->
+        ${nextAction ? `
+          <div class="close-gap-card fade-up" aria-label="Recommended next action">
+            <div class="cg-blob" aria-hidden="true"></div>
+            <div class="close-gap-tag" aria-hidden="true">Close the Gap</div>
+            <div class="close-gap-title">${escapeHtml(nextAction.title || "Next Action")}</div>
+            <div class="close-gap-meta">
+              Target: <span class="hl">${escapeHtml(nextAction.target_skill || "—")}</span><br>
+              ${escapeHtml(nextAction.reason || "")}
+            </div>
+            ${nextAction.expected_improvement != null ? `
+              <div class="close-gap-improvement" aria-label="Expected improvement: +${nextAction.expected_improvement}">
+                +${escapeHtml(nextAction.expected_improvement)}
+                <span style="font-size:10px;font-weight:500;opacity:0.7">pts expected</span>
+              </div>` : ""}
+            <a href="student-profile.html" class="btn" style="width:100%;justify-content:center">
+              BUILD THIS <span class="arrow">→</span>
+            </a>
+          </div>` : ""}
+
+      </aside>
+    </div>`;
+
+  // Render match arc
+  renderMatchArc("match-arc", score, 140);
+  setupFadeIn();
+}
+
+async function loadOpportunityDetail() {
+  const root = document.getElementById("opportunity-root");
+  try {
+    const id = new URLSearchParams(location.search).get("id");
+    if (!id) throw new Error("No opportunity ID provided. Return to the opportunities list.");
+
+    // Load opportunity info + create match concurrently
+    const [opportunity, matchData] = await Promise.all([
+      api.getOpportunity(id),
+      api.createMatch(DEMO_USER_ID, id)
+    ]);
+
+    renderOpportunityDetail(opportunity, matchData);
+  } catch(e) {
+    root.innerHTML = `
+      <div class="opp-detail-hero">
+        <div class="state error">
+          <div class="state-title">Could not load opportunity.</div>
+          ${escapeHtml(e.message || "Something went wrong.")}
+          <div class="actions" style="justify-content:center;margin-top:14px">
+            <a href="student-opportunities.html" class="btn secondary sm">← Back to Opportunities</a>
+            <button class="btn sm" onclick="loadOpportunityDetail()">Try Again</button>
+          </div>
+        </div>
+      </div>`;
+  }
+}
+
+document.addEventListener("DOMContentLoaded", loadOpportunityDetail);
+</script>
+
+<script>
+(function(){
+  const KEY='skillproof_theme';
+  const saved=localStorage.getItem(KEY);
+  if(saved==='night') document.body.classList.add('night-mode');
+
+  const navRight=document.querySelector('.nav-right');
+  if(navRight && !document.getElementById('themeToggle')){
+    const b=document.createElement('button');
+    b.id='themeToggle'; b.type='button'; b.className='theme-toggle';
+    b.innerHTML='<span class="moon">☾</span><span class="sun">☀</span>';
+    b.setAttribute('aria-label',document.body.classList.contains('night-mode')?'Switch to light mode':'Switch to night mode');
+    b.title=document.body.classList.contains('night-mode')?'Light mode':'Night mode';
+    navRight.insertBefore(b,navRight.firstChild);
+    b.addEventListener('click',function(){
+      const night=document.body.classList.toggle('night-mode');
+      localStorage.setItem(KEY,night?'night':'light');
+      b.setAttribute('aria-label',night?'Switch to light mode':'Switch to night mode');
+      b.title=night?'Light mode':'Night mode';
+    });
+  }
+})();
+</script>
+
+</body>
+</html>
+

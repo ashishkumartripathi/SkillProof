@@ -1,0 +1,1963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SkillProof — My Proof</title>
+<link rel="stylesheet" href="assets/css/theme.css">
+<style>
+/* ── PROFILE HERO ─────────────────────────────────── */
+.profile-hero {
+  padding: 6vh 5vw 4vh;
+  max-width: 1200px;
+  margin: 0 auto;
+  position: relative;
+}
+.profile-headline {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: clamp(34px, 5vw, 64px);
+  font-weight: 800;
+  line-height: 0.92;
+  letter-spacing: -0.05em;
+  color: var(--text-primary);
+  margin: 14px 0 14px;
+}
+.profile-headline .accent { color: var(--blue); }
+.profile-sub {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  max-width: 500px;
+  margin-bottom: 32px;
+}
+
+/* Layout */
+
+.info-panel-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.info-avatar {
+  width: 56px; height: 56px;
+  border-radius: 50%;
+  background: var(--blue);
+  display: grid;
+  place-items: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 20px;
+  font-weight: 800;
+  color: #fff;
+  margin-bottom: 16px;
+}
+
+/* Projects section */
+.projects-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+/* Project card — proof board style */
+.project-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.18s, box-shadow 0.18s;
+  margin-bottom: 16px;
+}
+.project-card:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(16,21,40,0.07); }
+
+.project-card::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+  background: var(--blue);
+  border-radius: 3px 0 0 3px;
+}
+
+.project-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+.project-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  margin-bottom: 6px;
+}
+.project-desc {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  margin-bottom: 14px;
+}
+.project-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  margin-top: 4px;
+}
+.project-repo-link {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--blue);
+  text-decoration: none;
+  letter-spacing: 0.06em;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.project-repo-link:hover { text-decoration: underline; }
+
+/* Add project form */
+.add-project-panel {
+  background: var(--surface-soft);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius);
+  padding: 28px;
+  margin-bottom: 20px;
+}
+.add-project-panel .panel-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  margin-bottom: 20px;
+}
+
+/* Success toast accent */
+.project-card.new-card::before { background: var(--green); }
+
+@media (max-width: 900px) {
+  .profile-layout { grid-template-columns: 1fr; }
+  .info-panel { position: static; }
+}
+
+.role-badge {
+  display:inline-flex;
+  align-items:center;
+  padding:6px 9px;
+  border:1px solid var(--border);
+  border-radius:999px;
+  font-family:'JetBrains Mono',monospace;
+  font-size:8px;
+  font-weight:800;
+  letter-spacing:.14em;
+  color:var(--text-muted);
+  background:var(--surface);
+}
+@media (max-width: 760px) {
+  .role-badge { display:none; }
+}
+
+  /* =========================================================
+   MY PROOF — NEW PROOFBOARD LAYOUT
+   ========================================================= */
+
+.profile-hero {
+  padding: 7vh 5vw 5vh;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.profile-headline {
+  font-size: clamp(42px, 5.6vw, 72px);
+  line-height: 0.94;
+  letter-spacing: -0.055em;
+  margin: 16px 0 18px;
+}
+
+.profile-sub {
+  max-width: 620px;
+  font-size: 14px;
+  line-height: 1.7;
+  margin-bottom: 0;
+}
+
+/* Main workspace */
+.profile-layout {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 42px 5vw 8vh;
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 46px;
+  align-items: start;
+}
+
+/* Left profile rail */
+.info-panel {
+  background: rgba(255,255,255,0.62);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 24px;
+  position: sticky;
+  top: 90px;
+  box-shadow: 0 10px 35px rgba(30,45,80,0.04);
+}
+
+.info-panel-title {
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  margin-bottom: 18px;
+}
+
+.info-avatar {
+  width: 64px;
+  height: 64px;
+  background: linear-gradient(135deg, #2454D6, #8067E8);
+  box-shadow: 0 8px 22px rgba(36,84,214,0.18);
+}
+
+/* Proof summary strip */
+.proof-snapshot {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 42px;
+}
+
+.proof-stat {
+  padding: 22px 20px;
+  position: relative;
+}
+
+.proof-stat + .proof-stat {
+  border-left: 1px solid var(--border);
+}
+
+.proof-stat-number {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 30px;
+  line-height: 1;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin-bottom: 7px;
+}
+
+.proof-stat-number.blue {
+  color: var(--blue);
+}
+
+.proof-stat-number.purple {
+  color: #8067E8;
+}
+
+.proof-stat-number.coral {
+  color: #F26B43;
+}
+
+.proof-stat-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* Main evidence area */
+.proof-main {
+  min-width: 0;
+}
+
+.proof-section {
+  margin-bottom: 48px;
+}
+
+.proof-section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.proof-section-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.proof-section-description {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  max-width: 460px;
+}
+
+/* Skill evidence row */
+.proof-skill-list {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--border);
+}
+
+.proof-skill {
+  display: grid;
+  grid-template-columns: 150px 1fr auto;
+  align-items: center;
+  gap: 18px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.proof-skill-name {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.proof-skill-bar {
+  height: 7px;
+  background: rgba(36,84,214,0.08);
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.proof-skill-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #2454D6, #8067E8, #F26BB8);
+  border-radius: inherit;
+}
+
+.proof-skill-meta {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* Project cards become more editorial */
+.project-card {
+  border-radius: 16px;
+  padding: 28px;
+  background: rgba(255,255,255,0.72);
+  box-shadow: 0 8px 30px rgba(30,45,80,0.035);
+}
+
+.project-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 38px rgba(30,45,80,0.08);
+}
+
+.project-title {
+  font-size: 20px;
+}
+
+.project-desc {
+  font-size: 12px;
+  max-width: 720px;
+}
+
+/* Opportunity teaser */
+.opportunity-strip {
+  position: relative;
+  overflow: hidden;
+  padding: 28px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at 90% 20%, rgba(128,103,232,0.12), transparent 32%),
+    rgba(255,255,255,0.55);
+}
+
+.opportunity-strip::after {
+  content: '→';
+  position: absolute;
+  right: 28px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 30px;
+  color: var(--blue);
+}
+
+.opportunity-kicker {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.opportunity-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 18px;
+  font-weight: 800;
+  margin-bottom: 7px;
+}
+
+.opportunity-copy {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--text-secondary);
+  max-width: 560px;
+  line-height: 1.6;
+}
+
+@media (max-width: 900px) {
+  .profile-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .info-panel {
+    position: static;
+  }
+
+  .proof-snapshot {
+    grid-template-columns: 1fr;
+  }
+
+  .proof-stat + .proof-stat {
+    border-left: 0;
+    border-top: 1px solid var(--border);
+  }
+}
+
+@media (max-width: 600px) {
+  .proof-section-head {
+    display: block;
+  }
+
+  .proof-skill {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .profile-headline {
+    font-size: 42px;
+  }
+
+}
+/* =========================================================
+   MY PROOF — PROOFBOARD VISUAL REDESIGN
+   ========================================================= */
+
+.profile-hero {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 7vh 5vw 5vh;
+}
+
+.profile-headline {
+  max-width: 850px;
+  font-size: clamp(48px, 6vw, 78px);
+  line-height: .92;
+  letter-spacing: -.065em;
+  margin-bottom: 20px;
+}
+
+.profile-sub {
+  max-width: 650px;
+  font-size: 13px;
+  line-height: 1.75;
+}
+
+
+/* ─────────────────────────────────────────
+   PROOFBOARD
+   ───────────────────────────────────────── */
+
+.profile-layout {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 48px 5vw 25px;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 285px;
+  gap: 55px;
+
+  align-items: start;
+}
+
+
+/* Main content */
+
+.proof-main {
+  min-width: 0;
+}
+
+
+/* ─────────────────────────────────────────
+   PROOF SUMMARY
+   ───────────────────────────────────────── */
+
+.proof-summary {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 65px;
+}
+
+.proof-summary-item {
+  min-height: 115px;
+
+  padding: 20px;
+
+  background: rgba(255,255,255,.68);
+
+  border: 1px solid var(--border);
+  border-radius: 17px;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+
+  box-shadow:
+    0 10px 30px rgba(25,35,65,.035);
+}
+
+.proof-summary-number {
+  font-family: 'JetBrains Mono', monospace;
+
+  font-size: 32px;
+  font-weight: 800;
+
+  line-height: 1;
+
+  letter-spacing: -.05em;
+}
+
+.proof-summary-item:nth-child(1)
+.proof-summary-number {
+  color: var(--blue);
+}
+
+.proof-summary-item:nth-child(2)
+.proof-summary-number {
+  color: var(--purple);
+}
+
+.proof-summary-item:nth-child(3)
+.proof-summary-number {
+  color: var(--coral);
+}
+
+.proof-summary-item:nth-child(4)
+.proof-summary-number {
+  color: var(--green);
+}
+
+.proof-summary-label {
+  font-family: 'JetBrains Mono', monospace;
+
+  font-size: 8px;
+  font-weight: 700;
+
+  letter-spacing: .15em;
+  text-transform: uppercase;
+
+  color: var(--text-muted);
+}
+
+
+/* ─────────────────────────────────────────
+   SECTION HEADERS
+   ───────────────────────────────────────── */
+
+.proof-section {
+  margin-bottom: 65px;
+}
+
+.proof-section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+
+  gap: 25px;
+
+  margin-bottom: 22px;
+}
+
+.proof-section-kicker {
+  font-family: 'JetBrains Mono', monospace;
+
+  font-size: 9px;
+  font-weight: 700;
+
+  letter-spacing: .16em;
+
+  color: var(--text-muted);
+
+  margin-bottom: 7px;
+}
+
+.proof-section-title {
+  font-family: 'JetBrains Mono', monospace;
+
+  font-size: 27px;
+  font-weight: 800;
+
+  letter-spacing: -.045em;
+
+  margin: 0;
+}
+
+
+/* ─────────────────────────────────────────
+   PROJECT BOARD
+   ───────────────────────────────────────── */
+
+#projects-list {
+  border-top: 1px solid var(--border);
+}
+
+.project-card {
+  position: relative;
+
+  display: grid;
+
+  grid-template-columns: 80px minmax(0,1fr);
+
+  gap: 22px;
+
+  padding: 30px 5px;
+
+  background: transparent;
+
+  border: 0;
+  border-bottom: 1px solid var(--border);
+
+  border-radius: 0;
+
+  box-shadow: none;
+
+  transition:
+    background .2s ease,
+    padding-left .2s ease;
+}
+
+.project-card:hover {
+  background: rgba(255,255,255,.32);
+  padding-left: 14px;
+}
+
+.project-card::before {
+  content: "";
+
+  position: absolute;
+
+  left: 0;
+  top: 30px;
+
+  width: 3px;
+  height: 42px;
+
+  background:
+    linear-gradient(
+      to bottom,
+      var(--blue),
+      var(--purple),
+      #f26bb8
+    );
+
+  opacity: 0;
+
+  transition: opacity .2s ease;
+}
+
+.project-card:hover::before {
+  opacity: 1;
+}
+
+
+/* Project number */
+
+.project-card::after {
+  content: "PROJECT";
+
+  position: absolute;
+
+  left: 5px;
+  top: 30px;
+
+  font-family: 'JetBrains Mono', monospace;
+
+  font-size: 8px;
+  font-weight: 700;
+
+  letter-spacing: .12em;
+
+  color: var(--text-muted);
+}
+
+
+/* If your project card has its own number/title area */
+.project-title {
+  font-family: 'JetBrains Mono', monospace;
+
+  font-size: 20px;
+  font-weight: 800;
+
+  letter-spacing: -.04em;
+
+  margin-bottom: 8px;
+}
+
+.project-desc {
+  max-width: 650px;
+
+  font-family: 'JetBrains Mono', monospace;
+
+  font-size: 10px;
+
+  line-height: 1.75;
+
+  color: var(--text-secondary);
+
+  margin-bottom: 15px;
+}
+
+
+/* ─────────────────────────────────────────
+   SKILLS / EVIDENCE
+   ───────────────────────────────────────── */
+
+.proof-skill-list {
+  border-top: 1px solid var(--border);
+}
+
+.proof-skill {
+  display: grid;
+
+  grid-template-columns: 145px 1fr 105px;
+
+  align-items: center;
+
+  gap: 20px;
+
+  min-height: 68px;
+
+  border-bottom: 1px solid var(--border);
+}
+
+.proof-skill-name {
+  font-family: 'JetBrains Mono', monospace;
+
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.proof-skill-bar {
+  height: 6px;
+
+  background: rgba(36,84,214,.07);
+
+  border-radius: 99px;
+
+  overflow: hidden;
+}
+
+.proof-skill-fill {
+  height: 100%;
+
+  border-radius: inherit;
+
+  background:
+    linear-gradient(
+      90deg,
+      var(--blue),
+      var(--purple),
+      #f26bb8
+    );
+}
+
+.proof-skill-meta {
+  font-family: 'JetBrains Mono', monospace;
+
+  font-size: 8px;
+  font-weight: 700;
+
+  text-align: right;
+
+  color: var(--text-muted);
+}
+
+
+/* ─────────────────────────────────────────
+   PROFILE SIDE PANEL
+   ───────────────────────────────────────── */
+
+.info-panel {
+  position: sticky;
+  top: 95px;
+
+  padding: 25px;
+
+  background: rgba(255,255,255,.58);
+
+  border: 1px solid var(--border);
+
+  border-radius: 18px;
+
+  box-shadow:
+    0 12px 35px rgba(25,35,65,.035);
+}
+
+.info-panel-title {
+  font-family: 'JetBrains Mono', monospace;
+
+  font-size: 9px;
+
+  letter-spacing: .15em;
+
+  text-transform: uppercase;
+
+  color: var(--text-muted);
+
+  margin-bottom: 20px;
+}
+
+
+/* ─────────────────────────────────────────
+   ADD PROJECT
+   ───────────────────────────────────────── */
+
+#add-project-btn {
+  border-radius: 10px;
+
+  font-family: 'JetBrains Mono', monospace;
+
+  font-size: 9px;
+  font-weight: 800;
+
+  letter-spacing: .08em;
+}
+
+
+/* ─────────────────────────────────────────
+   EMPTY / LOADING STATES
+   ───────────────────────────────────────── */
+
+.state {
+  min-height: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 28px;
+
+  border: 1px dashed var(--border-strong);
+  border-radius: 17px;
+
+  background: rgba(255,255,255,.3);
+
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+/* ─────────────────────────────────────────
+   RESPONSIVE
+   ───────────────────────────────────────── */
+
+@media (max-width: 900px) {
+
+  .profile-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .info-panel {
+    position: static;
+  }
+
+  .proof-summary {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+}
+
+@media (max-width: 600px) {
+
+  .profile-hero {
+    padding-top: 5vh;
+  }
+
+  .profile-headline {
+    font-size: 43px;
+  }
+
+  .proof-summary {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .proof-section-head {
+    display: block;
+  }
+
+  .proof-skill {
+    grid-template-columns: 1fr;
+    gap: 8px;
+
+    padding: 17px 0;
+  }
+
+  .proof-skill-meta {
+    text-align: left;
+  }
+
+  .project-card {
+    grid-template-columns: 1fr;
+  }
+
+}
+
+/* =========================================================
+   MY PROOF — CLEAN PROJECT BOARD
+   ========================================================= */
+
+.project-card {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  gap: 28px;
+
+  position: relative;
+
+  padding: 30px 8px;
+
+  background: transparent;
+
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+
+  box-shadow: none;
+
+  transition:
+    background .2s ease,
+    padding-left .2s ease;
+}
+
+.project-card:hover {
+  background: rgba(255,255,255,.35);
+  padding-left: 16px;
+}
+
+.project-index {
+  padding-top: 3px;
+
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 8px;
+  font-weight: 800;
+
+  letter-spacing: .13em;
+  text-transform: uppercase;
+
+  color: var(--text-muted);
+}
+
+.project-content {
+  min-width: 0;
+}
+
+.project-content .project-title {
+  margin-bottom: 8px;
+}
+
+.project-content .project-desc {
+  margin-bottom: 14px;
+}
+
+.project-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 15px;
+
+  margin-top: 18px;
+  padding-top: 14px;
+
+  border-top: 1px solid var(--border);
+}
+
+@media (max-width: 600px) {
+
+  .project-card {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .project-index {
+    padding-top: 0;
+  }
+
+  .project-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+#profile-root > .state {
+  width: 100%;
+  min-height: 150px;
+  border: 1px dashed #aeb7c5;
+  border-radius: 17px;
+  box-sizing: border-box;
+}
+}
+</style>
+<style>
+/* ===== SkillProof Night Mode ===== */
+body.night-mode{
+  --bg:#111522;--surface:rgba(25,30,45,.88);--surface-solid:#191e2d;
+  --surface-soft:#202638;--text-primary:#f4f5f8;--text-secondary:#aeb7ca;
+  --text-muted:#8490a8;--border:rgba(255,255,255,.10);--border-strong:rgba(255,255,255,.18);
+  --blue-soft:#1d2c55;--purple-soft:#30264f;--pink-soft:#45273c;--coral-soft:#4b2d27;--green-soft:#173b31;
+  background:var(--bg)!important;color:var(--text-primary);
+}
+body.night-mode,body.night-mode .page,body.night-mode main{background-color:var(--bg);}
+body.night-mode .nav{background:rgba(17,21,34,.82);border-color:var(--border);}
+body.night-mode .nav-links a:hover{background:rgba(255,255,255,.07);color:var(--text-primary);}
+body.night-mode .nav-links a.active{background:var(--blue-soft);color:#7fa3ff;}
+body.night-mode .role-badge{background:var(--surface);border-color:var(--border);color:var(--text-muted);}
+body.night-mode .hero,.night-mode .auth-panel,.night-mode .signup-panel{background:var(--bg);}
+body.night-mode .auth-visual,.night-mode .signup-visual{background:#171c2a;}
+body.night-mode .auth-panel:before{opacity:.45;}
+body.night-mode h1,body.night-mode h2,body.night-mode h3,
+body.night-mode .hero-headline,body.night-mode .profile-headline,
+body.night-mode .skills-headline,body.night-mode .opp-detail-headline,
+body.night-mode .visual-title,body.night-mode .big-title{color:var(--text-primary);}
+body.night-mode .sub,body.night-mode .intro,body.night-mode .auth-intro,
+body.night-mode .profile-sub,body.night-mode .skills-sub,body.night-mode .detail-desc,
+body.night-mode .project-desc,body.night-mode .role-copy{color:var(--text-secondary);}
+body.night-mode .job,body.night-mode .quick-card,body.night-mode .notice,
+body.night-mode .empty,body.night-mode .detail-section,body.night-mode .project-card,
+body.night-mode .skill-detail-card,body.night-mode .info-panel,
+body.night-mode .opp-card,body.night-mode .add-project-panel,
+body.night-mode .proof-card,body.night-mode .float,
+body.night-mode .auth-card,body.night-mode .signup-box{
+  background:var(--surface);border-color:var(--border);
+}
+body.night-mode input,body.night-mode textarea,body.night-mode select{
+  background:#171c2a;color:var(--text-primary);border-color:var(--border-strong);
+}
+body.night-mode input::placeholder,body.night-mode textarea::placeholder{color:#68748c;}
+body.night-mode .role-select label,body.night-mode .login-role button{
+  background:#171c2a;color:var(--text-secondary);border-color:var(--border-strong);
+}
+body.night-mode .check-row,body.night-mode .login-note,
+body.night-mode .field label,body.night-mode label{color:var(--text-secondary);}
+body.night-mode .role-context{background:#202b49;border-color:#33456f;color:#aeb7ca;}
+body.night-mode .recruiter-context{background:#402a25;border-color:#684038;}
+body.night-mode .proof-line{background:#465067;}
+body.night-mode .project-footer,body.night-mode .job-meta{border-color:var(--border);}
+body.night-mode .art-window{background:linear-gradient(145deg,#29385f,#18233f);border-color:var(--border);}
+body.night-mode .theme-toggle{
+  background:rgba(255,255,255,.08);border-color:var(--border);color:#ffd76b;
+}
+.theme-toggle{
+  width:42px;height:42px;margin-left:2px;padding:0;border:1px solid rgba(32,47,79,.14);
+  border-radius:11px;background:rgba(255,255,255,.7);color:#202d57;display:grid;
+  place-items:center;cursor:pointer;font-size:18px;line-height:1;transition:.2s;flex-shrink:0;
+}
+.theme-toggle:hover{transform:translateY(-2px);}
+.theme-toggle .sun{display:none;}
+body.night-mode .theme-toggle .moon{display:none;}
+body.night-mode .theme-toggle .sun{display:inline;}
+</style>
+</head>
+<body>
+
+<nav class="nav" role="navigation" aria-label="Student navigation">
+  <a class="logo" href="student-dashboard.html">skill<span class="proof">proof</span><span class="logo-star" aria-hidden="true">✦</span></a>
+  <div class="nav-links" id="nav-links">
+    <a href="student-profile.html" class="active" aria-current="page">My Proof</a>
+    <a href="student-dashboard.html" class="" >Dashboard</a>
+    <a href="student-opportunities.html" class="" >Opportunities</a>
+    <a href="student-skills.html" class="" >Skills</a>
+    <a href="student-applications.html" class="" >Applications</a>
+  </div>
+  <div class="nav-right">
+    <span class="role-badge">STUDENT</span>
+    <div class="avatar" aria-label="User avatar">SP</div>
+    <button class="mobile-menu-btn" aria-label="Toggle navigation" aria-controls="nav-links">☰</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="profile-hero" role="banner">
+  <div class="kicker" style="margin-bottom:12px">Profile / Evidence</div>
+  <h1 class="profile-headline">WHAT I'VE<br><span class="accent">ACTUALLY BUILT</span>.</h1>
+  <p class="profile-sub">Your profile is built from work you can show, not claims you can type.</p>
+</header>
+
+<!-- PROFILE CONTENT -->
+<div id="profile-root" style="max-width:1200px;margin:0 auto;padding:0 2vw"></div>
+  <div class="state">Loading profile...</div>
+</div>
+
+<footer>
+  <span>SKILLPROOF / EVIDENCE-BASED WORKSPACE</span>
+  <span>PROOF OVER CLAIMS.</span>
+</footer>
+
+<script src="assets/js/api.js"></script>
+<script>
+function renderProfile(user, projects) {
+  const initials = (user.name || "SP")
+    .split(" ")
+    .map(w => w[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+
+  const root = document.getElementById("profile-root");
+
+  const skills = [
+    ...new Set(
+      projects.flatMap(p => p.skills || [])
+    )
+  ];
+
+  const publicProof = projects.filter(
+    p => p.repository_url
+  ).length;
+
+  root.innerHTML = `
+    <div class="profile-layout">
+
+      <!-- =========================
+           MAIN PROOF BOARD
+           ========================= -->
+      <main class="proof-main">
+
+        <!-- PROOF SUMMARY -->
+        <section class="proof-summary" aria-label="Proof summary">
+
+          <div class="proof-summary-item">
+            <div class="proof-summary-number">
+              ${projects.length}
+            </div>
+            <div class="proof-summary-label">
+              Projects
+            </div>
+          </div>
+
+          <div class="proof-summary-item">
+            <div class="proof-summary-number">
+              ${skills.length}
+            </div>
+            <div class="proof-summary-label">
+              Skills
+            </div>
+          </div>
+
+          <div class="proof-summary-item">
+            <div class="proof-summary-number">
+              ${publicProof}
+            </div>
+            <div class="proof-summary-label">
+              Public Proof
+            </div>
+          </div>
+
+          <div class="proof-summary-item">
+            <div class="proof-summary-number">
+              ${projects.length ? "BUILDING" : "START"}
+            </div>
+            <div class="proof-summary-label">
+              Proof Status
+            </div>
+          </div>
+
+        </section>
+
+
+        <!-- =========================
+             SKILLS / EVIDENCE
+             ========================= -->
+        <section class="proof-section">
+
+          <div class="proof-section-head">
+
+            <div>
+              <div class="proof-section-kicker">
+                PROOF SIGNALS
+              </div>
+
+              <h2 class="proof-section-title">
+                Skills backed by work
+              </h2>
+            </div>
+
+            <div class="proof-section-description">
+              Skills are currently derived from the projects in your
+              profile. Evidence and verification signals will appear
+              here as the backend evidence system comes online.
+            </div>
+
+          </div>
+
+
+          <div class="proof-skill-list">
+
+            ${
+              skills.length
+                ? skills.slice(0, 8).map(skill => {
+
+                    const count = projects.filter(
+                      p => (p.skills || []).includes(skill)
+                    ).length;
+
+                    const maxCount = Math.max(
+                      ...skills.map(s =>
+                        projects.filter(
+                          p => (p.skills || []).includes(s)
+                        ).length
+                      )
+                    );
+
+                    const width = Math.max(
+                      20,
+                      (count / maxCount) * 100
+                    );
+
+                    return `
+                      <div class="proof-skill">
+
+                        <div class="proof-skill-name">
+                          ${escapeHtml(skill)}
+                        </div>
+
+                        <div class="proof-skill-bar">
+                          <div
+                            class="proof-skill-fill"
+                            style="width:${width}%"
+                          ></div>
+                        </div>
+
+                        <div class="proof-skill-meta">
+                          ${count}
+                          PROJECT${count > 1 ? "S" : ""}
+                        </div>
+
+                      </div>
+                    `;
+
+                  }).join("")
+                : `
+                    <div class="state">
+                      Add projects with skills to start building
+                      your proof map.
+                    </div>
+                  `
+            }
+
+          </div>
+
+        </section>
+
+
+        <!-- =========================
+             PROJECT ARTIFACTS
+             ========================= -->
+        <section class="proof-section">
+
+          <div class="proof-section-head">
+
+            <div>
+              <div class="proof-section-kicker">
+                PROJECT ARTIFACTS
+              </div>
+
+              <h2 class="proof-section-title">
+                What I've built
+              </h2>
+            </div>
+
+            <button
+              class="btn"
+              onclick="toggleProjectForm()"
+              id="add-project-btn"
+              aria-expanded="false"
+              aria-controls="project-form-container"
+            >
+              + ADD PROJECT
+            </button>
+
+          </div>
+
+
+          <!-- ADD PROJECT FORM -->
+          <div
+            id="project-form-container"
+            style="display:none"
+            role="region"
+            aria-label="Add new project form"
+          >
+
+            <div class="add-project-panel">
+
+              <div class="panel-title">
+                Add New Project
+              </div>
+
+              <form
+                class="form"
+                id="project-form-inner"
+                novalidate
+              >
+
+                <div class="grid grid-2" style="gap:14px">
+
+                  <div class="form-group">
+                    <label for="pr-title">
+                      Project Title *
+                    </label>
+
+                    <input
+                      id="pr-title"
+                      name="title"
+                      required
+                      placeholder="Inventory API"
+                    >
+                  </div>
+
+
+                  <div class="form-group">
+
+                    <label for="pr-type">
+                      Evidence Type
+                    </label>
+
+                    <select
+                      id="pr-type"
+                      name="evidence_type"
+                    >
+                      <option value="project">
+                        Project
+                      </option>
+
+                      <option value="repository">
+                        Repository / Portfolio
+                      </option>
+
+                      <option value="certificate">
+                        Certificate
+                      </option>
+
+                      <option value="assessment">
+                        Assessment
+                      </option>
+
+                      <option value="experience">
+                        Experience
+                      </option>
+
+                      <option value="self-declared">
+                        Self-declared
+                      </option>
+                    </select>
+
+                  </div>
+
+                </div>
+
+
+                <div class="form-group">
+
+                  <label for="pr-desc">
+                    Description *
+                  </label>
+
+                  <textarea
+                    id="pr-desc"
+                    name="description"
+                    required
+                    placeholder="Built a Flask REST API with MySQL for managing inventory..."
+                  ></textarea>
+
+                </div>
+
+
+                <div class="form-group">
+
+                  <label for="pr-skills">
+                    Skills Used
+                  </label>
+
+                  <input
+                    id="pr-skills"
+                    name="skills"
+                    placeholder="Python, Flask, REST API, MySQL"
+                  >
+
+                  <div style="
+                    font-size:10px;
+                    color:var(--text-muted);
+                    margin-top:4px
+                  ">
+                    Comma-separated. Skills will be extracted
+                    and matched to opportunities.
+                  </div>
+
+                </div>
+
+
+                <div class="form-group">
+
+                  <label for="pr-repo">
+                    Repository URL
+                  </label>
+
+                  <input
+                    id="pr-repo"
+                    name="repository_url"
+                    type="url"
+                    placeholder="https://github.com/your/repo"
+                  >
+
+                </div>
+
+
+                <div class="actions">
+
+                  <button
+                    class="btn"
+                    type="submit"
+                  >
+                    ADD PROJECT →
+                  </button>
+
+                  <button
+                    class="btn secondary"
+                    type="button"
+                    onclick="toggleProjectForm()"
+                  >
+                    Cancel
+                  </button>
+
+                </div>
+
+              </form>
+
+            </div>
+
+          </div>
+
+
+          <!-- PROJECT LIST -->
+          <div
+            id="projects-list"
+            aria-label="Your projects"
+            aria-live="polite"
+          >
+
+            ${
+              projects.length
+                ? projects
+                    .map((p, i) => projectCard(p, i))
+                    .join("")
+                : `
+                    <div class="state">
+                      <div class="state-title">
+                        No projects yet.
+                      </div>
+
+                      Add your first project to start building
+                      your proof profile.
+                    </div>
+                  `
+            }
+
+          </div>
+
+        </section>
+
+
+        <!-- =========================
+             OPPORTUNITY BRIDGE
+             ========================= -->
+        <section class="proof-section">
+
+          <div class="opportunity-strip">
+
+            <div class="opportunity-kicker">
+              NEXT STEP
+            </div>
+
+            <div class="opportunity-title">
+              Turn your proof into opportunity.
+            </div>
+
+            <div class="opportunity-copy">
+              Explore opportunities that match the skills,
+              projects and evidence you can actually demonstrate.
+            </div>
+
+          </div>
+
+        </section>
+
+      </main>
+
+
+      <!-- =========================
+           PROFILE SIDEBAR
+           ========================= -->
+      <aside>
+
+        <div
+          class="info-panel"
+          role="complementary"
+          aria-label="Personal information"
+        >
+
+          <div class="info-panel-title">
+            YOUR PROFILE
+          </div>
+
+
+          <div
+            class="info-avatar"
+            aria-hidden="true"
+          >
+            ${escapeHtml(initials)}
+          </div>
+
+
+          <div style="
+            font-family:'JetBrains Mono',monospace;
+            font-size:18px;
+            font-weight:800;
+            margin-bottom:6px;
+          ">
+            ${escapeHtml(user.name || "Your Name")}
+          </div>
+
+
+          <div style="
+            font-family:'JetBrains Mono',monospace;
+            font-size:10px;
+            color:var(--text-muted);
+            margin-bottom:22px;
+          ">
+            ${escapeHtml(user.education || "Student")}
+          </div>
+
+
+          <div class="info-panel-title">
+            PROFILE DETAILS
+          </div>
+
+
+          <form
+            class="form"
+            id="profile-form"
+            novalidate
+          >
+
+            <div class="form-group">
+
+              <label for="pf-name">
+                Name
+              </label>
+
+              <input
+                id="pf-name"
+                name="name"
+                type="text"
+                value="${escapeHtml(user.name || "")}"
+                placeholder="Your full name"
+              >
+
+            </div>
+
+
+            <div class="form-group">
+
+              <label for="pf-email">
+                Email
+              </label>
+
+              <input
+                id="pf-email"
+                name="email"
+                type="email"
+                value="${escapeHtml(user.email || "")}"
+                placeholder="your@email.com"
+              >
+
+            </div>
+
+
+            <div class="form-group">
+
+              <label for="pf-edu">
+                Education
+              </label>
+
+              <input
+                id="pf-edu"
+                name="education"
+                type="text"
+                value="${escapeHtml(user.education || "")}"
+                placeholder="University / course"
+              >
+
+            </div>
+
+
+            <div class="form-group">
+
+              <label for="pf-int">
+                Interests
+              </label>
+
+              <input
+                id="pf-int"
+                name="interests"
+                type="text"
+                value="${escapeHtml(
+                  (user.interests || []).join(", ")
+                )}"
+                placeholder="Backend, ML, DevOps..."
+              >
+
+            </div>
+
+
+            <div class="actions">
+
+              <button
+                class="btn"
+                type="submit"
+              >
+                SAVE →
+              </button>
+
+              <button
+                class="btn secondary"
+                type="button"
+                id="edit-cancel"
+              >
+                Cancel
+              </button>
+
+            </div>
+
+          </form>
+
+        </div>
+
+
+        <!-- QUICK LINKS -->
+
+        <div
+          class="card"
+          style="margin-top:16px;padding:20px"
+          aria-label="Quick navigation"
+        >
+
+          <div
+            class="label"
+            style="margin-bottom:12px"
+          >
+            QUICK LINKS
+          </div>
+
+          <div style="
+            display:flex;
+            flex-direction:column;
+            gap:8px
+          ">
+
+            <a
+              href="student-skills.html"
+              class="btn secondary sm"
+            >
+              View My Skills →
+            </a>
+
+            <a
+              href="student-dashboard.html"
+              class="btn secondary sm"
+            >
+              Go to Dashboard →
+            </a>
+
+            <a
+              href="student-opportunities.html"
+              class="btn secondary sm"
+            >
+              Browse Opportunities →
+            </a>
+
+          </div>
+
+        </div>
+
+      </aside>
+
+    </div>
+  `;
+
+
+  // Reconnect form events after rendering
+
+  document
+    .getElementById("profile-form")
+    .addEventListener("submit", saveProfile);
+
+  document
+    .getElementById("project-form-inner")
+    .addEventListener("submit", addProject);
+
+  document
+    .getElementById("edit-cancel")
+    .addEventListener("click", () => loadProfile());
+}
+function projectCard(p, idx) {
+
+  const conf = (p.confidence || "").toLowerCase();
+
+  const confCls =
+    conf.includes("high")
+      ? "high"
+      : conf.includes("med")
+        ? "medium"
+        : conf
+          ? "low"
+          : "";
+
+  return `
+    <article
+      class="project-card"
+      role="article"
+      aria-label="Project: ${escapeHtml(p.title)}"
+    >
+
+      <div class="project-index">
+        PROJECT / ${String((idx || 0) + 1).padStart(3, "0")}
+      </div>
+
+
+      <div class="project-content">
+
+        <div class="project-title">
+          ${escapeHtml(p.title)}
+        </div>
+
+
+        <div class="project-desc">
+          ${escapeHtml(p.description || "")}
+        </div>
+
+
+        <div
+          class="tags"
+          aria-label="Skills demonstrated"
+        >
+          ${
+            (p.skills || [])
+              .map(
+                s =>
+                  `<span class="tag blue">
+                    ${escapeHtml(s)}
+                  </span>`
+              )
+              .join("")
+          }
+        </div>
+
+
+        <div class="project-footer">
+
+          <div
+            style="
+              display:flex;
+              align-items:center;
+              gap:12px;
+              flex-wrap:wrap;
+            "
+          >
+
+            <div
+              class="badge${confCls ? " " + confCls : ""}"
+            >
+              Evidence:
+              ${escapeHtml(
+                p.confidence ||
+                p.evidence_type ||
+                "Project"
+              )}
+            </div>
+
+            ${
+              p.evidence_type && p.confidence
+                ? `
+                  <span class="label">
+                    ${escapeHtml(p.evidence_type)}
+                  </span>
+                `
+                : ""
+            }
+
+          </div>
+
+
+          ${
+            p.repository_url
+              ? `
+                <a
+                  href="${escapeHtml(p.repository_url)}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="project-repo-link"
+                >
+                  Repository / Portfolio ↗
+                </a>
+              `
+              : ""
+          }
+
+        </div>
+
+      </div>
+
+    </article>
+  `;
+}
+
+function toggleProjectForm() {
+  const container = document.getElementById("project-form-container");
+  const btn = document.getElementById("add-project-btn");
+  const isOpen = container.style.display !== "none";
+  container.style.display = isOpen ? "none" : "block";
+  btn.setAttribute("aria-expanded", !isOpen);
+  if (!isOpen) {
+    container.querySelector("input[name='title']")?.focus();
+  }
+}
+
+async function addProject(e) {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const payload = {
+    title:          f.get("title"),
+    description:    f.get("description"),
+    repository_url: f.get("repository_url") || null,
+    skills:         f.get("skills").split(",").map(x => x.trim()).filter(Boolean),
+    evidence_type:  f.get("evidence_type"),
+    user_id:        Number(DEMO_USER_ID)
+  };
+  const btn = e.target.querySelector("button[type='submit']");
+  btn.disabled = true;
+  btn.textContent = "Adding...";
+  try {
+    await api.createProject(payload);
+    toast("Project added successfully.");
+    e.target.reset();
+    toggleProjectForm();
+    loadProfile();
+  } catch(err) {
+    toast(err.message || "Could not add project.", "error");
+    btn.disabled = false;
+    btn.textContent = "ADD PROJECT →";
+  }
+}
+
+async function saveProfile(e) {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const payload = {
+    name:      f.get("name"),
+    email:     f.get("email"),
+    education: f.get("education"),
+    interests: f.get("interests").split(",").map(x => x.trim()).filter(Boolean)
+  };
+  const btn = e.target.querySelector("button[type='submit']");
+  btn.disabled = true;
+  btn.textContent = "Saving...";
+  try {
+    await api.updateUser(DEMO_USER_ID, payload);
+    toast("Profile saved successfully.");
+    btn.disabled = false;
+    btn.innerHTML = "SAVE <span class='arrow'>→</span>";
+  } catch(err) {
+    toast(err.message || "Could not save profile.", "error");
+    btn.disabled = false;
+    btn.innerHTML = "SAVE <span class='arrow'>→</span>";
+  }
+}
+
+async function loadProfile() {
+  const root = document.getElementById("profile-root");
+  setState(root, "loading", "Loading profile...");
+  try {
+    const [user, projects] = await Promise.all([
+      api.getUser(DEMO_USER_ID),
+      api.getProjects(DEMO_USER_ID)
+    ]);
+    renderProfile(user, projects || []);
+    setupFadeIn();
+  } catch(e) {
+    setState(root, "error", e.message || "Unable to load profile.", "loadProfile()");
+  }
+}
+
+document.addEventListener("DOMContentLoaded", loadProfile);
+</script>
+
+<script>
+(function(){
+  const KEY='skillproof_theme';
+  const saved=localStorage.getItem(KEY);
+  if(saved==='night') document.body.classList.add('night-mode');
+
+  const navRight=document.querySelector('.nav-right');
+  if(navRight && !document.getElementById('themeToggle')){
+    const b=document.createElement('button');
+    b.id='themeToggle'; b.type='button'; b.className='theme-toggle';
+    b.innerHTML='<span class="moon">☾</span><span class="sun">☀</span>';
+    b.setAttribute('aria-label',document.body.classList.contains('night-mode')?'Switch to light mode':'Switch to night mode');
+    b.title=document.body.classList.contains('night-mode')?'Light mode':'Night mode';
+    navRight.insertBefore(b,navRight.firstChild);
+    b.addEventListener('click',function(){
+      const night=document.body.classList.toggle('night-mode');
+      localStorage.setItem(KEY,night?'night':'light');
+      b.setAttribute('aria-label',night?'Switch to light mode':'Switch to night mode');
+      b.title=night?'Light mode':'Night mode';
+    });
+  }
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SkillProof — Recruiter Dashboard</title>
+<link rel="stylesheet" href="assets/css/theme.css">
+<style>
+.page { max-width:1240px; margin:0 auto; padding:6vh 5vw 10vh; }
+.hero { padding:2vh 0 5vh; }
+.kicker { font:700 10px/1 'JetBrains Mono',monospace; letter-spacing:.18em; text-transform:uppercase; color:var(--text-muted); }
+h1 { font:800 clamp(38px,6vw,76px)/.9 'JetBrains Mono',monospace; letter-spacing:-.055em; margin:14px 0; }
+h1 .accent { color:var(--blue); }
+.sub { max-width:600px; font:13px/1.7 'JetBrains Mono',monospace; color:var(--text-secondary); }
+.actions { display:flex; gap:10px; margin-top:24px; flex-wrap:wrap; }
+.btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; }
+.section { margin-top:46px; }
+.section-head { display:flex; justify-content:space-between; align-items:end; gap:16px; margin-bottom:18px; }
+.section-title { margin:0; font:800 clamp(22px,3vw,34px)/1 'JetBrains Mono',monospace; letter-spacing:-.04em; }
+.jobs { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+.job { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:24px; transition:.18s; }
+.job:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(16,21,40,.07); }
+.job-top { display:flex; justify-content:space-between; gap:12px; align-items:start; }
+.job h3 { margin:0; font:700 16px/1.3 'JetBrains Mono',monospace; }
+.status { font:800 8px 'JetBrains Mono',monospace; letter-spacing:.14em; text-transform:uppercase; color:var(--green); }
+.job p { color:var(--text-secondary); font-size:12px; line-height:1.6; }
+.job-meta { display:flex; gap:18px; margin-top:18px; padding-top:14px; border-top:1px solid var(--border); }
+.meta-num { font:800 24px 'JetBrains Mono',monospace; }
+.meta-label { font:700 8px 'JetBrains Mono',monospace; letter-spacing:.12em; text-transform:uppercase; color:var(--text-muted); }
+.quick { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+.quick-card { padding:22px; border:1px solid var(--border); border-radius:var(--radius); background:var(--surface); }
+.quick-num { font:800 38px 'JetBrains Mono',monospace; color:var(--blue); }
+.quick-label { margin-top:6px; font:700 9px 'JetBrains Mono',monospace; letter-spacing:.15em; text-transform:uppercase; color:var(--text-muted); }
+.role-badge { display:inline-flex; align-items:center; padding:6px 9px; border:1px solid var(--border); border-radius:999px; font:800 8px 'JetBrains Mono',monospace; letter-spacing:.14em; color:var(--text-muted); background:var(--surface); }
+@media(max-width:900px){.jobs{grid-template-columns:1fr 1fr}.quick{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){.jobs,.quick{grid-template-columns:1fr}.role-badge{display:none}}
+</style>
+<style>
+/* ===== SkillProof Night Mode ===== */
+body.night-mode{
+  --bg:#111522;--surface:rgba(25,30,45,.88);--surface-solid:#191e2d;
+  --surface-soft:#202638;--text-primary:#f4f5f8;--text-secondary:#aeb7ca;
+  --text-muted:#8490a8;--border:rgba(255,255,255,.10);--border-strong:rgba(255,255,255,.18);
+  --blue-soft:#1d2c55;--purple-soft:#30264f;--pink-soft:#45273c;--coral-soft:#4b2d27;--green-soft:#173b31;
+  background:var(--bg)!important;color:var(--text-primary);
+}
+body.night-mode,body.night-mode .page,body.night-mode main{background-color:var(--bg);}
+body.night-mode .nav{background:rgba(17,21,34,.82);border-color:var(--border);}
+body.night-mode .nav-links a:hover{background:rgba(255,255,255,.07);color:var(--text-primary);}
+body.night-mode .nav-links a.active{background:var(--blue-soft);color:#7fa3ff;}
+body.night-mode .role-badge{background:var(--surface);border-color:var(--border);color:var(--text-muted);}
+body.night-mode .hero,.night-mode .auth-panel,.night-mode .signup-panel{background:var(--bg);}
+body.night-mode .auth-visual,.night-mode .signup-visual{background:#171c2a;}
+body.night-mode .auth-panel:before{opacity:.45;}
+body.night-mode h1,body.night-mode h2,body.night-mode h3,
+body.night-mode .hero-headline,body.night-mode .profile-headline,
+body.night-mode .skills-headline,body.night-mode .opp-detail-headline,
+body.night-mode .visual-title,body.night-mode .big-title{color:var(--text-primary);}
+body.night-mode .sub,body.night-mode .intro,body.night-mode .auth-intro,
+body.night-mode .profile-sub,body.night-mode .skills-sub,body.night-mode .detail-desc,
+body.night-mode .project-desc,body.night-mode .role-copy{color:var(--text-secondary);}
+body.night-mode .job,body.night-mode .quick-card,body.night-mode .notice,
+body.night-mode .empty,body.night-mode .detail-section,body.night-mode .project-card,
+body.night-mode .skill-detail-card,body.night-mode .info-panel,
+body.night-mode .opp-card,body.night-mode .add-project-panel,
+body.night-mode .proof-card,body.night-mode .float,
+body.night-mode .auth-card,body.night-mode .signup-box{
+  background:var(--surface);border-color:var(--border);
+}
+body.night-mode input,body.night-mode textarea,body.night-mode select{
+  background:#171c2a;color:var(--text-primary);border-color:var(--border-strong);
+}
+body.night-mode input::placeholder,body.night-mode textarea::placeholder{color:#68748c;}
+body.night-mode .role-select label,body.night-mode .login-role button{
+  background:#171c2a;color:var(--text-secondary);border-color:var(--border-strong);
+}
+body.night-mode .check-row,body.night-mode .login-note,
+body.night-mode .field label,body.night-mode label{color:var(--text-secondary);}
+body.night-mode .role-context{background:#202b49;border-color:#33456f;color:#aeb7ca;}
+body.night-mode .recruiter-context{background:#402a25;border-color:#684038;}
+body.night-mode .proof-line{background:#465067;}
+body.night-mode .project-footer,body.night-mode .job-meta{border-color:var(--border);}
+body.night-mode .art-window{background:linear-gradient(145deg,#29385f,#18233f);border-color:var(--border);}
+body.night-mode .theme-toggle{
+  background:rgba(255,255,255,.08);border-color:var(--border);color:#ffd76b;
+}
+.theme-toggle{
+  width:42px;height:42px;margin-left:2px;padding:0;border:1px solid rgba(32,47,79,.14);
+  border-radius:11px;background:rgba(255,255,255,.7);color:#202d57;display:grid;
+  place-items:center;cursor:pointer;font-size:18px;line-height:1;transition:.2s;flex-shrink:0;
+}
+.theme-toggle:hover{transform:translateY(-2px);}
+.theme-toggle .sun{display:none;}
+body.night-mode .theme-toggle .moon{display:none;}
+body.night-mode .theme-toggle .sun{display:inline;}
+</style>
+</head>
+<body>
+<nav class="nav" role="navigation" aria-label="Recruiter navigation">
+  <a class="logo" href="recruiter-dashboard.html">skill<span class="proof">proof</span><span class="logo-star">✦</span></a>
+  <div class="nav-links" id="nav-links">
+    <a href="recruiter-dashboard.html" class="active" aria-current="page">Dashboard</a>
+    <a href="recruiter-jobs.html">Jobs</a>
+    <a href="recruiter-candidates.html">Candidates</a>
+    <a href="recruiter-shortlist.html">Shortlist</a>
+  </div>
+  <div class="nav-right">
+    <span class="role-badge">RECRUITER</span>
+    <div class="avatar">SP</div>
+    <button class="mobile-menu-btn" aria-label="Toggle navigation" aria-controls="nav-links">☰</button>
+  </div>
+</nav>
+
+<main class="page">
+  <section class="hero">
+    <div class="kicker">Recruiter Workspace</div>
+    <h1>FIND PEOPLE<br>WHO CAN <span class="accent">PROVE</span><br>THEY CAN DO THE WORK.</h1>
+    <p class="sub">Create jobs, review structured criteria, inspect candidate evidence, verify claims, and make explainable shortlisting decisions.</p>
+    <div class="actions">
+      <a href="recruiter-jobs.html" class="btn">+ CREATE JOB <span>→</span></a>
+      <a href="recruiter-candidates.html" class="btn secondary">VIEW CANDIDATES →</a>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <div>
+        <div class="kicker">Overview</div>
+        <h2 class="section-title">YOUR RECRUITING WORKSPACE</h2>
+      </div>
+    </div>
+    <div class="quick">
+      <div class="quick-card"><div class="quick-num">—</div><div class="quick-label">Active Jobs</div></div>
+      <div class="quick-card"><div class="quick-num">—</div><div class="quick-label">Candidates</div></div>
+      <div class="quick-card"><div class="quick-num">—</div><div class="quick-label">Shortlisted</div></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <div>
+        <div class="kicker">Jobs</div>
+        <h2 class="section-title">ACTIVE JOBS</h2>
+      </div>
+      <a href="recruiter-jobs.html" class="btn secondary sm">VIEW ALL →</a>
+    </div>
+    <div class="jobs">
+      <article class="job">
+        <div class="job-top"><h3>Frontend Developer Intern</h3><span class="status">ACTIVE</span></div>
+        <p>React, JavaScript, REST API · candidate proof matching will be connected to the shared JobCriterion contract.</p>
+        <div class="job-meta"><div><div class="meta-num">—</div><div class="meta-label">Candidates</div></div><div><div class="meta-num">—</div><div class="meta-label">Strong Matches</div></div></div>
+      </article>
+      <article class="job">
+        <div class="job-top"><h3>Backend Developer</h3><span class="status">ACTIVE</span></div>
+        <p>Structured criteria, evidence inspection and verification will drive candidate ranking.</p>
+        <div class="job-meta"><div><div class="meta-num">—</div><div class="meta-label">Candidates</div></div><div><div class="meta-num">—</div><div class="meta-label">Strong Matches</div></div></div>
+      </article>
+      <article class="job">
+        <div class="job-top"><h3>AI / ML Intern</h3><span class="status">ACTIVE</span></div>
+        <p>AI recommendations will remain explainable and recruiter-controlled rather than becoming an opaque rejection system.</p>
+        <div class="job-meta"><div><div class="meta-num">—</div><div class="meta-label">Candidates</div></div><div><div class="meta-num">—</div><div class="meta-label">Strong Matches</div></div></div>
+      </article>
+    </div>
+  </section>
+</main>
+<script src="assets/js/api.js"></script>
+<script src="assets/js/recruiter.js"></script>
+
+<script>
+(function(){
+  const KEY='skillproof_theme';
+  const saved=localStorage.getItem(KEY);
+  if(saved==='night') document.body.classList.add('night-mode');
+
+  const navRight=document.querySelector('.nav-right');
+  if(navRight && !document.getElementById('themeToggle')){
+    const b=document.createElement('button');
+    b.id='themeToggle'; b.type='button'; b.className='theme-toggle';
+    b.innerHTML='<span class="moon">☾</span><span class="sun">☀</span>';
+    b.setAttribute('aria-label',document.body.classList.contains('night-mode')?'Switch to light mode':'Switch to night mode');
+    b.title=document.body.classList.contains('night-mode')?'Light mode':'Night mode';
+    navRight.insertBefore(b,navRight.firstChild);
+    b.addEventListener('click',function(){
+      const night=document.body.classList.toggle('night-mode');
+      localStorage.setItem(KEY,night?'night':'light');
+      b.setAttribute('aria-label',night?'Switch to light mode':'Switch to night mode');
+      b.title=night?'Light mode':'Night mode';
+    });
+  }
+})();
+</script>
+
+</body>
+</html>
+
