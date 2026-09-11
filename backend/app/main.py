@@ -1,8 +1,8 @@
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from backend.app.api.routes_evidence import router as evidence_router
 
+from backend.app.api.routes_evidence import router as evidence_router
 from backend.app.api.routes_projects import router as projects_router
 from backend.app.api.routes_users import router as users_router
 from backend.app.api.routes_opportunities import (
@@ -10,12 +10,15 @@ from backend.app.api.routes_opportunities import (
 )
 from backend.app.api.routes_claims import router as claims_router
 from backend.app.api.routes_verification import router as verification_router
+from backend.app.api.routes_matches import router as matches_router
+
 
 app = FastAPI(
     title="SkillProof API",
     description="Backend API for the SkillProof platform",
     version="0.1.0",
 )
+
 
 @app.exception_handler(RequestValidationError)
 async def validation_exception_handler(
@@ -82,6 +85,7 @@ app.include_router(opportunities_router)
 app.include_router(evidence_router)
 app.include_router(claims_router)
 app.include_router(verification_router)
+app.include_router(matches_router)
 
 
 @app.get("/api/health")

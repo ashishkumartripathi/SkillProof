@@ -4,6 +4,7 @@ from backend.app.models.match import Match
 from backend.app.models.opportunity import Opportunity
 from backend.app.models.opportunity_skill import OpportunitySkill
 from backend.app.services.skill_service import get_user_skills
+from backend.app.services.user_service import get_user
 
 
 def calculate_match_score(
@@ -68,6 +69,11 @@ def create_or_update_match(
     Calculate and persist the authoritative MVP match
     between one user and one opportunity.
     """
+    user = get_user(db, user_id)
+
+    if user is None:
+        raise ValueError("User not found")
+
     opportunity = db.get(Opportunity, opportunity_id)
 
     if opportunity is None:
