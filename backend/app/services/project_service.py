@@ -4,6 +4,7 @@ from backend.app.models.project import Project
 from backend.app.models.project_skill import ProjectSkill
 from backend.app.models.skill import Skill
 from backend.app.schemas.project import ProjectCreate
+from backend.app.services.ai_service import extract_project_skills
 
 
 def create_project(db: Session, project_data: ProjectCreate) -> Project:
@@ -21,20 +22,30 @@ def create_project(db: Session, project_data: ProjectCreate) -> Project:
     db.add(project)
     db.flush()
 
-    for skill_name in project_data.skills:
-        normalized_name = skill_name.strip()
+    # AI extracts skills from both the project title and description.
+    project_text = f"""
+Project Title: {project_data.title}
 
-        if not normalized_name:
+Project Description: {project_data.description}
+"""
+
+    extracted_skills = extract_project_skills(project_text)
+
+    # Save the extracted skills in the database.
+    for extracted_skill in extracted_skills:
+        skill_name = extracted_skill["name"].strip()
+
+        if not skill_name:
             continue
 
         skill = (
             db.query(Skill)
-            .filter(Skill.name.ilike(normalized_name))
+            .filter(Skill.name.ilike(skill_name))
             .first()
         )
 
         if skill is None:
-            skill = Skill(name=normalized_name)
+            skill = Skill(name=skill_name)
             db.add(skill)
             db.flush()
 
@@ -42,6 +53,7 @@ def create_project(db: Session, project_data: ProjectCreate) -> Project:
             project_id=project.project_id,
             skill_id=skill.skill_id,
         )
+
         db.add(project_skill)
 
     db.commit()
@@ -50,7 +62,10 @@ def create_project(db: Session, project_data: ProjectCreate) -> Project:
     return project
 
 
-def get_projects_by_user(db: Session, user_id: int) -> list[Project]:
+def get_projects_by_user(
+    db: Session,
+    user_id: int,
+) -> list[Project]:
     return (
         db.query(Project)
         .filter(Project.user_id == user_id)
