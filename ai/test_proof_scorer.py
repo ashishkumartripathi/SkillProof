@@ -1,4 +1,4 @@
-from proof_scorer import (
+from .proof_scorer import (
     ProofEvidence,
     calculate_skill_proof_score,
 )

@@ -1,5 +1,5 @@
 
-from matching_adapter import build_candidate_match
+from .matching_adapter import build_candidate_match
 
 
 candidate = {

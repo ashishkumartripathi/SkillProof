@@ -1,12 +1,12 @@
-from skill_extractor import extract_skills
-from skill_normalizer import normalize_skills
+from .skill_extractor import extract_skills
+from .skill_normalizer import normalize_skills
 
-from evidence_analyzer import (
+from .evidence_analyzer import (
     EvidenceItem,
     calculate_evidence_score,
 )
 
-from github_verifier import (
+from .github_verifier import (
     GitHubEvidence,
     verify_skill_from_github,
 )

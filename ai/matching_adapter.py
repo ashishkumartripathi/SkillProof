@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 from typing import Any
 
-from schemas import CandidateMatch, CriterionScore
+from .schemas import CandidateMatch, CriterionScore
 
 
 UNRESOLVED_BACKEND_CONTRACT_GAP = "UNRESOLVED — BACKEND CONTRACT GAP"

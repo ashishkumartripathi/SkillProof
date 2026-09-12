@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-from schemas import (
+from .schemas import (
     CandidateMatch,
     Claim,
     CriterionScore,

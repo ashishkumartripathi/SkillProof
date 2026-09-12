@@ -1,15 +1,15 @@
 from openai import OpenAI
 
-from config import (
+from .config import (
     AI_API_KEY,
     AI_BASE_URL,
     AI_MODEL_NAME,
     AI_TEMPERATURE,
 )
 
-from prompts import SKILL_EXTRACTION_SYSTEM_PROMPT
+from .prompts import SKILL_EXTRACTION_SYSTEM_PROMPT
 
-from schemas import SkillExtractionResult
+from .schemas import SkillExtractionResult
 
 
 client = OpenAI(

@@ -1,4 +1,4 @@
-from github_verifier import (
+from .github_verifier import (
     GitHubEvidence,
     verify_skill_from_github,
 )
